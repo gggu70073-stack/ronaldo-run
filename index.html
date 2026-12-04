@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>SYRIA RUN 8.0</title>
+<title>SYRIA RUN 9.0</title>
 <style>
 *{box-sizing:border-box;touch-action:manipulation}
 body{margin:0;background:#101820;color:white;font-family:Arial;overflow:hidden;text-align:center}
@@ -24,7 +25,6 @@ input{text-align:center;width:85%;max-width:300px}
 .welcome h2{color:#ffd43b}
 .developer-name{color:#ffd43b;font-size:22px}
 .shopItem{background:#183c30;border:1px solid #d5aa36;border-radius:14px;padding:7px;width:95%;max-width:340px;margin:3px}
-.shopItem p{margin:4px;font-size:12px;color:#ddd}
 </style>
 </head>
 <body>
@@ -57,7 +57,7 @@ input{text-align:center;width:85%;max-width:300px}
 <div id="status"></div>
 
 <div id="start" class="screen">
-<h1>🇸🇾 SYRIA RUN 8.0</h1>
+<h1>🇸🇾 SYRIA RUN 9.0</h1>
 <div class="welcome">
 <div style="font-size:42px">🇸🇾</div>
 <h2>أهلاً بالأحرار</h2>
@@ -77,7 +77,6 @@ input{text-align:center;width:85%;max-width:300px}
 <div id="shop" class="screen hidden">
 <h1>🛒 المتجر السوري</h1>
 <p>رصيدك: 🪙 <b id="shopCoins">0</b></p>
-
 <div id="shopItems"></div>
 <button onclick="backHome()">رجوع</button>
 </div>
@@ -93,7 +92,7 @@ input{text-align:center;width:85%;max-width:300px}
 <p>اسحب يميناً أو يساراً لتغيير المسار.</p>
 <p>اجمع العملات وتجنب العوائق.</p>
 <p>اشترِ القوى من المتجر واستخدمها أثناء اللعب.</p>
-<p>المطارد لا يمسك بك إلا إذا اصطدمت بعائق.</p>
+<p>المطارد يلاحقك لكنه لا يستطيع الإمساك بك أبداً!</p>
 <button onclick="backGame()">رجوع للعبة</button>
 </div>
 
@@ -122,7 +121,6 @@ flagImg.src="syria_flag.png";
 
 const music=document.getElementById("music");
 const freedom=document.getElementById("freedom");
-
 music.loop=true;
 music.volume=.5;
 
@@ -181,11 +179,9 @@ function laneX(l){return 150+l*150}
 
 function startGame(){
 playerName=document.getElementById("playerName").value.trim()||"لاعب";
-
 freedom.pause();
 freedom.currentTime=0;
 music.play().catch(()=>{});
-
 show(null);
 
 ["hud","flag","helpBtn","powerControls"].forEach(id=>{
@@ -209,7 +205,6 @@ chaserSpeed=.75;
 
 last=0;
 running=true;
-
 updateInventoryUI();
 requestAnimationFrame(loop);
 }
@@ -264,12 +259,10 @@ ctx.fillStyle="#222";
 ctx.beginPath();
 ctx.arc(x,y,13,0,Math.PI*2);
 ctx.fill();
-
 ctx.fillStyle=["#d9a078","#b87950","#e5bd91"][i%3];
 ctx.beginPath();
 ctx.arc(x,y-5,8,0,Math.PI*2);
 ctx.fill();
-
 ctx.fillStyle="#16803a";
 ctx.fillRect(x-12,y+13,24,25);
 drawSmallFlag(x+12,y+5);
@@ -282,14 +275,11 @@ ctx.fillStyle="#0006";
 ctx.beginPath();
 ctx.ellipse(player.x,770,38,12,0,0,Math.PI*2);
 ctx.fill();
-
 ctx.fillStyle="#111";
 ctx.fillRect(player.x-20,750,16,43);
 ctx.fillRect(player.x+5,750,16,43);
-
 ctx.fillStyle="#fff";
 ctx.fillRect(player.x-25,690,50,70);
-
 ctx.fillStyle="#16803a";
 ctx.fillRect(player.x-25,690,50,48);
 
@@ -301,7 +291,6 @@ ctx.fillStyle="#d9a078";
 ctx.beginPath();
 ctx.arc(player.x,668,24,0,Math.PI*2);
 ctx.fill();
-
 ctx.fillStyle="#111";
 ctx.fillRect(player.x-22,648,44,10);
 
@@ -336,7 +325,6 @@ ctx.fillRect(5,25,14,35);
 
 ctx.fillStyle="#fff";
 ctx.fillRect(-24,-5,48,45);
-
 ctx.fillStyle="#555";
 ctx.fillRect(-24,-5,48,12);
 
@@ -352,22 +340,18 @@ ctx.fillStyle="#fff";
 ctx.font="bold 17px Arial";
 ctx.textAlign="center";
 ctx.fillText("المطارد",0,-62);
-
 ctx.restore();
 }
 
 function drawObstacles(){
 obstacles.forEach(o=>{
 let x=laneX(o.lane);
-
 if(o.type===0){
 ctx.fillStyle="#ff8c00";
 ctx.fillRect(x-48,o.y,96,90);
-
 ctx.fillStyle="#222";
 ctx.fillRect(x-48,o.y+12,96,15);
 ctx.fillRect(x-48,o.y+55,96,15);
-
 ctx.strokeStyle="#fff";
 ctx.lineWidth=5;
 ctx.strokeRect(x-48,o.y,96,90);
@@ -390,7 +374,6 @@ ctx.stroke();
 function drawMoney(){
 money.forEach(m=>{
 let x=laneX(m.lane);
-
 if(coinImg.complete&&coinImg.naturalWidth){
 ctx.drawImage(coinImg,x-22,m.y-22,44,44);
 }else{
@@ -415,12 +398,10 @@ if(el)el.textContent=inventory[k]||0;
 
 function activate(type){
 if(!running)return;
-
 if(!inventory[type]){
 alert("لا تملك هذه الميزة! اشترها من المتجر.");
 return;
 }
-
 inventory[type]--;
 
 const times={
@@ -454,12 +435,10 @@ save();
 renderShop();
 return;
 }
-
 if(wallet<cost){
 alert("عملاتك غير كافية!");
 return;
 }
-
 wallet-=cost;
 inventory[type]=(inventory[type]||0)+1;
 save();
@@ -469,7 +448,6 @@ updateInventoryUI();
 
 function renderShop(){
 document.getElementById("shopCoins").textContent=wallet;
-
 document.getElementById("shopItems").innerHTML=shopData.map(item=>`
 <div class="shopItem">
 <button onclick="buy('${item[0]}',${item[2]})">${item[1]} - ${item[2]} 🪙</button>
@@ -478,6 +456,7 @@ document.getElementById("shopItems").innerHTML=shopData.map(item=>`
 `).join("");
 }
 
+/* المطارد للمنظر فقط، ولا توجد أي آلية تسمح له بإنهاء اللعبة */
 function updateChaser(dt){
 if(chaserDelay>0){
 chaserDelay=Math.max(0,chaserDelay-dt/60);
@@ -486,22 +465,18 @@ return;
 
 chaserX+=(player.x-chaserX)*Math.min(1,.045*dt);
 
-chaserSpeed=Math.min(1.65,chaserSpeed+.0008*dt);
-
-let slow=slowTime>0?.35:1;
-chaserY=Math.max(805,chaserY-chaserSpeed*dt*slow);
+/* يبقى خلف اللاعب دائماً ولا يقترب من منطقة الاصطدام */
+chaserY=930+Math.sin(frame*.035)*12;
 }
 
 function loop(t){
 if(!running)return;
-
 let dt=Math.min((t-last)/16.67||1,2);
 last=t;
 frame+=dt;
 seconds+=dt/60;
 
 let speed=(7+seconds*.16)*(speedBoost>0?1.7:1);
-
 roadMove=(roadMove+speed*dt)%100;
 
 speedBoost=Math.max(0,speedBoost-dt);
@@ -533,7 +508,6 @@ money.push({lane:Math.floor(Math.random()*3),y:-40});
 if(freezeTime<=0){
 obstacles.forEach(o=>o.y+=speed*dt);
 }
-
 money.forEach(m=>m.y+=speed*dt);
 
 if(magnet>0||magnetPlusTime>0){
@@ -548,7 +522,6 @@ m.y+=(720-m.y)*.12*dt;
 for(let i=obstacles.length-1;i>=0;i--){
 let o=obstacles[i];
 let x=laneX(o.lane);
-
 let hit=player.x-25<x+48&&player.x+25>x-48&&690<o.y+90&&760>o.y;
 
 if(hit&&jumpTime<=0){
@@ -575,7 +548,6 @@ return;
 
 for(let i=money.length-1;i>=0;i--){
 let m=money[i];
-
 if(m.lane===player.lane&&m.y>675&&m.y<785){
 let earned=doubleCoins>0?2:1;
 runCoins+=earned;
@@ -591,7 +563,6 @@ money=money.filter(m=>m.y<H+60);
 player.x+=(laneX(player.lane)-player.x)*Math.min(1,.28*dt);
 
 score+=dt;
-
 drawRoad();
 drawCrowd();
 drawMoney();
@@ -616,7 +587,6 @@ if(electricTime>0)a.push("حماية كهربائية");
 if(slowTime>0)a.push("إبطاء المطارد");
 if(goldShield>0)a.push("درع ذهبي "+goldShield);
 if(inventory.life>0)a.push("حياة إضافية "+inventory.life);
-
 document.getElementById("status").textContent=a.join(" | ");
 
 requestAnimationFrame(loop);
@@ -629,7 +599,6 @@ player.lane=Math.max(0,Math.min(2,player.lane+dir));
 }
 
 let sx=0,sy=0;
-
 canvas.addEventListener("touchstart",e=>{
 if(!running)return;
 sx=e.changedTouches[0].clientX;
@@ -638,10 +607,8 @@ sy=e.changedTouches[0].clientY;
 
 canvas.addEventListener("touchend",e=>{
 if(!running)return;
-
 let dx=e.changedTouches[0].clientX-sx;
 let dy=e.changedTouches[0].clientY-sy;
-
 if(Math.abs(dx)>25&&Math.abs(dx)>Math.abs(dy)){
 move(dx<0?-1:1);
 }
@@ -654,7 +621,6 @@ if(e.key==="ArrowRight"||e.key==="d")move(1);
 
 function endGame(){
 if(!running)return;
-
 running=false;
 music.pause();
 
@@ -664,18 +630,15 @@ document.getElementById(id).classList.add("hidden");
 
 document.getElementById("finalScore").textContent=Math.floor(score);
 document.getElementById("finalCoins").textContent=runCoins;
-
 document.getElementById("overTitle").textContent="🇸🇾 انتهت الجولة!";
 document.getElementById("overSubtitle").textContent="حاول مرة ثانية ❤️";
 
 let records=readJSON("syriaRecords",[]);
 records.push({name:playerName,score:Math.floor(score)});
 records.sort((a,b)=>b.score-a.score);
-
 localStorage.setItem("syriaRecords",JSON.stringify(records.slice(0,10)));
 
 show("over");
-
 freedom.currentTime=0;
 freedom.play().catch(()=>{});
 }
@@ -693,16 +656,13 @@ return String(s).replace(/[&<>"']/g,c=>({
 
 function showRanking(){
 let r=readJSON("syriaRecords",[]);
-
 document.getElementById("rankList").innerHTML=
 r.length?r.map((x,i)=>`<p>${i+1}. ${safeText(x.name)} - ${x.score}</p>`).join(""):"لا توجد نتائج بعد";
-
 show("ranking");
 }
 
 function showHelp(){
 if(!running)return;
-
 running=false;
 music.pause();
 show("helpScreen");
@@ -721,11 +681,9 @@ running=false;
 music.pause();
 freedom.pause();
 freedom.currentTime=0;
-
 ["hud","flag","helpBtn","powerControls"].forEach(id=>{
 document.getElementById(id).classList.add("hidden");
 });
-
 show("start");
 }
 
