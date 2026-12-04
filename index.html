@@ -25,6 +25,7 @@ input{text-align:center;width:85%;max-width:300px}
 .welcome h2{color:#ffd43b}
 .developer-name{color:#ffd43b;font-size:22px}
 .shopItem{background:#183c30;border:1px solid #d5aa36;border-radius:14px;padding:7px;width:95%;max-width:340px;margin:3px}
+.shopItem p{margin:4px;font-size:12px;color:#ddd}
 </style>
 </head>
 <body>
@@ -50,7 +51,6 @@ input{text-align:center;width:85%;max-width:300px}
 <button class="power" onclick="activate('magnetPlus')">🧲+ <span id="magnetPlusCount">0</span></button>
 <button class="power" onclick="activate('jump')">🚀 <span id="jumpCount">0</span></button>
 <button class="power" onclick="activate('electric')">⚡🛡️ <span id="electricCount">0</span></button>
-<button class="power" onclick="activate('slow')">🐢 <span id="slowCount">0</span></button>
 <button class="power" onclick="activate('goldShield')">🌟 <span id="goldShieldCount">0</span></button>
 </div>
 
@@ -92,13 +92,13 @@ input{text-align:center;width:85%;max-width:300px}
 <p>اسحب يميناً أو يساراً لتغيير المسار.</p>
 <p>اجمع العملات وتجنب العوائق.</p>
 <p>اشترِ القوى من المتجر واستخدمها أثناء اللعب.</p>
-<p>المطارد يلاحقك لكنه لا يستطيع الإمساك بك أبداً!</p>
+<p>لا توجد مطاردة في هذه النسخة!</p>
 <button onclick="backGame()">رجوع للعبة</button>
 </div>
 
 <div id="over" class="screen hidden">
 <h1 id="overTitle">🇸🇾 انتهت الجولة</h1>
-<h2 id="overSubtitle">حاول مرة ثانية ❤️</h2>
+<h2 id="overSubtitle">اصطدمت بعائق! حاول مرة ثانية ❤️</h2>
 <p>نتيجتك: <b id="finalScore">0</b></p>
 <p>عملات الجولة: <b id="finalCoins">0</b></p>
 <button onclick="startGame()">إعادة اللعب 🔄</button>
@@ -121,13 +121,14 @@ flagImg.src="syria_flag.png";
 
 const music=document.getElementById("music");
 const freedom=document.getElementById("freedom");
+
 music.loop=true;
 music.volume=.5;
 
 const defaults={
 magnet:0,shield:0,speed:0,double:0,freeze:0,
 life:0,ghost:0,magnetPlus:0,jump:0,
-electric:0,slow:0,goldShield:0
+electric:0,goldShield:0
 };
 
 const shopData=[
@@ -142,7 +143,6 @@ const shopData=[
 ["magnetPlus","🧲 مغناطيس قوي",40,"يجذب العملات من كل المسارات"],
 ["jump","🚀 قفزة خارقة",35,"تتجاوز العوائق لمدة 4 ثوانٍ"],
 ["electric","⚡🛡️ حماية كهربائية",40,"تحميك لمدة 5 ثوانٍ"],
-["slow","🐢 إبطاء المطارد",35,"يبطئ المطارد لمدة 7 ثوانٍ"],
 ["goldShield","🌟 الدرع الذهبي",55,"يتحمل اصطدامين"]
 ];
 
@@ -161,9 +161,7 @@ let running=false,last=0,playerName="لاعب";
 
 let magnet=0,shield=0,goldShield=0,speedBoost=0;
 let doubleCoins=0,freezeTime=0,ghostTime=0;
-let magnetPlusTime=0,jumpTime=0,electricTime=0,slowTime=0;
-
-let chaserX=300,chaserY=930,chaserDelay=.2,chaserSpeed=.75;
+let magnetPlusTime=0,jumpTime=0,electricTime=0;
 
 function save(){
 localStorage.setItem("syriaWallet",wallet);
@@ -179,9 +177,11 @@ function laneX(l){return 150+l*150}
 
 function startGame(){
 playerName=document.getElementById("playerName").value.trim()||"لاعب";
+
 freedom.pause();
 freedom.currentTime=0;
 music.play().catch(()=>{});
+
 show(null);
 
 ["hud","flag","helpBtn","powerControls"].forEach(id=>{
@@ -193,18 +193,14 @@ money=[];
 score=runCoins=seconds=frame=roadMove=0;
 
 magnet=shield=goldShield=speedBoost=doubleCoins=freezeTime=0;
-ghostTime=magnetPlusTime=jumpTime=electricTime=slowTime=0;
+ghostTime=magnetPlusTime=jumpTime=electricTime=0;
 
 player.lane=1;
 player.x=300;
 
-chaserX=300;
-chaserY=930;
-chaserDelay=.2;
-chaserSpeed=.75;
-
 last=0;
 running=true;
+
 updateInventoryUI();
 requestAnimationFrame(loop);
 }
@@ -259,10 +255,12 @@ ctx.fillStyle="#222";
 ctx.beginPath();
 ctx.arc(x,y,13,0,Math.PI*2);
 ctx.fill();
+
 ctx.fillStyle=["#d9a078","#b87950","#e5bd91"][i%3];
 ctx.beginPath();
 ctx.arc(x,y-5,8,0,Math.PI*2);
 ctx.fill();
+
 ctx.fillStyle="#16803a";
 ctx.fillRect(x-12,y+13,24,25);
 drawSmallFlag(x+12,y+5);
@@ -275,11 +273,14 @@ ctx.fillStyle="#0006";
 ctx.beginPath();
 ctx.ellipse(player.x,770,38,12,0,0,Math.PI*2);
 ctx.fill();
+
 ctx.fillStyle="#111";
 ctx.fillRect(player.x-20,750,16,43);
 ctx.fillRect(player.x+5,750,16,43);
+
 ctx.fillStyle="#fff";
 ctx.fillRect(player.x-25,690,50,70);
+
 ctx.fillStyle="#16803a";
 ctx.fillRect(player.x-25,690,50,48);
 
@@ -291,6 +292,7 @@ ctx.fillStyle="#d9a078";
 ctx.beginPath();
 ctx.arc(player.x,668,24,0,Math.PI*2);
 ctx.fill();
+
 ctx.fillStyle="#111";
 ctx.fillRect(player.x-22,648,44,10);
 
@@ -309,49 +311,18 @@ ctx.fillText("🚀",player.x-12,620);
 }
 }
 
-function drawChaser(){
-let bob=Math.sin(frame*.2)*4;
-ctx.save();
-ctx.translate(chaserX,chaserY+bob);
-
-ctx.fillStyle="#0006";
-ctx.beginPath();
-ctx.ellipse(0,48,34,10,0,0,Math.PI*2);
-ctx.fill();
-
-ctx.fillStyle="#222";
-ctx.fillRect(-19,25,14,35);
-ctx.fillRect(5,25,14,35);
-
-ctx.fillStyle="#fff";
-ctx.fillRect(-24,-5,48,45);
-ctx.fillStyle="#555";
-ctx.fillRect(-24,-5,48,12);
-
-ctx.fillStyle="#d9a078";
-ctx.beginPath();
-ctx.arc(0,-28,22,0,Math.PI*2);
-ctx.fill();
-
-ctx.fillStyle="#222";
-ctx.fillRect(-23,-48,46,10);
-
-ctx.fillStyle="#fff";
-ctx.font="bold 17px Arial";
-ctx.textAlign="center";
-ctx.fillText("المطارد",0,-62);
-ctx.restore();
-}
-
 function drawObstacles(){
 obstacles.forEach(o=>{
 let x=laneX(o.lane);
+
 if(o.type===0){
 ctx.fillStyle="#ff8c00";
 ctx.fillRect(x-48,o.y,96,90);
+
 ctx.fillStyle="#222";
 ctx.fillRect(x-48,o.y+12,96,15);
 ctx.fillRect(x-48,o.y+55,96,15);
+
 ctx.strokeStyle="#fff";
 ctx.lineWidth=5;
 ctx.strokeRect(x-48,o.y,96,90);
@@ -374,6 +345,7 @@ ctx.stroke();
 function drawMoney(){
 money.forEach(m=>{
 let x=laneX(m.lane);
+
 if(coinImg.complete&&coinImg.naturalWidth){
 ctx.drawImage(coinImg,x-22,m.y-22,44,44);
 }else{
@@ -398,16 +370,18 @@ if(el)el.textContent=inventory[k]||0;
 
 function activate(type){
 if(!running)return;
+
 if(!inventory[type]){
 alert("لا تملك هذه الميزة! اشترها من المتجر.");
 return;
 }
+
 inventory[type]--;
 
 const times={
 magnet:360,shield:600,speed:240,double:480,
 freeze:180,ghost:300,magnetPlus:480,jump:240,
-electric:300,slow:420
+electric:300
 };
 
 if(type==="magnet")magnet=times[type];
@@ -419,7 +393,6 @@ if(type==="ghost")ghostTime=times[type];
 if(type==="magnetPlus")magnetPlusTime=times[type];
 if(type==="jump")jumpTime=times[type];
 if(type==="electric")electricTime=times[type];
-if(type==="slow")slowTime=times[type];
 if(type==="goldShield")goldShield=2;
 
 save();
@@ -435,10 +408,12 @@ save();
 renderShop();
 return;
 }
+
 if(wallet<cost){
 alert("عملاتك غير كافية!");
 return;
 }
+
 wallet-=cost;
 inventory[type]=(inventory[type]||0)+1;
 save();
@@ -448,6 +423,7 @@ updateInventoryUI();
 
 function renderShop(){
 document.getElementById("shopCoins").textContent=wallet;
+
 document.getElementById("shopItems").innerHTML=shopData.map(item=>`
 <div class="shopItem">
 <button onclick="buy('${item[0]}',${item[2]})">${item[1]} - ${item[2]} 🪙</button>
@@ -456,27 +432,16 @@ document.getElementById("shopItems").innerHTML=shopData.map(item=>`
 `).join("");
 }
 
-/* المطارد للمنظر فقط، ولا توجد أي آلية تسمح له بإنهاء اللعبة */
-function updateChaser(dt){
-if(chaserDelay>0){
-chaserDelay=Math.max(0,chaserDelay-dt/60);
-return;
-}
-
-chaserX+=(player.x-chaserX)*Math.min(1,.045*dt);
-
-/* يبقى خلف اللاعب دائماً ولا يقترب من منطقة الاصطدام */
-chaserY=930+Math.sin(frame*.035)*12;
-}
-
 function loop(t){
 if(!running)return;
+
 let dt=Math.min((t-last)/16.67||1,2);
 last=t;
 frame+=dt;
 seconds+=dt/60;
 
 let speed=(7+seconds*.16)*(speedBoost>0?1.7:1);
+
 roadMove=(roadMove+speed*dt)%100;
 
 speedBoost=Math.max(0,speedBoost-dt);
@@ -488,9 +453,6 @@ ghostTime=Math.max(0,ghostTime-dt);
 magnetPlusTime=Math.max(0,magnetPlusTime-dt);
 jumpTime=Math.max(0,jumpTime-dt);
 electricTime=Math.max(0,electricTime-dt);
-slowTime=Math.max(0,slowTime-dt);
-
-updateChaser(dt);
 
 if(frame>Math.max(32,68-seconds*.5)){
 obstacles.push({
@@ -508,6 +470,7 @@ money.push({lane:Math.floor(Math.random()*3),y:-40});
 if(freezeTime<=0){
 obstacles.forEach(o=>o.y+=speed*dt);
 }
+
 money.forEach(m=>m.y+=speed*dt);
 
 if(magnet>0||magnetPlusTime>0){
@@ -522,6 +485,7 @@ m.y+=(720-m.y)*.12*dt;
 for(let i=obstacles.length-1;i>=0;i--){
 let o=obstacles[i];
 let x=laneX(o.lane);
+
 let hit=player.x-25<x+48&&player.x+25>x-48&&690<o.y+90&&760>o.y;
 
 if(hit&&jumpTime<=0){
@@ -548,6 +512,7 @@ return;
 
 for(let i=money.length-1;i>=0;i--){
 let m=money[i];
+
 if(m.lane===player.lane&&m.y>675&&m.y<785){
 let earned=doubleCoins>0?2:1;
 runCoins+=earned;
@@ -563,11 +528,11 @@ money=money.filter(m=>m.y<H+60);
 player.x+=(laneX(player.lane)-player.x)*Math.min(1,.28*dt);
 
 score+=dt;
+
 drawRoad();
 drawCrowd();
 drawMoney();
 drawObstacles();
-drawChaser();
 drawPlayer();
 
 document.getElementById("coins").textContent=wallet;
@@ -584,9 +549,9 @@ if(ghostTime>0)a.push("اختفاء");
 if(magnetPlusTime>0)a.push("مغناطيس قوي");
 if(jumpTime>0)a.push("قفزة");
 if(electricTime>0)a.push("حماية كهربائية");
-if(slowTime>0)a.push("إبطاء المطارد");
 if(goldShield>0)a.push("درع ذهبي "+goldShield);
 if(inventory.life>0)a.push("حياة إضافية "+inventory.life);
+
 document.getElementById("status").textContent=a.join(" | ");
 
 requestAnimationFrame(loop);
@@ -599,6 +564,7 @@ player.lane=Math.max(0,Math.min(2,player.lane+dir));
 }
 
 let sx=0,sy=0;
+
 canvas.addEventListener("touchstart",e=>{
 if(!running)return;
 sx=e.changedTouches[0].clientX;
@@ -607,8 +573,10 @@ sy=e.changedTouches[0].clientY;
 
 canvas.addEventListener("touchend",e=>{
 if(!running)return;
+
 let dx=e.changedTouches[0].clientX-sx;
 let dy=e.changedTouches[0].clientY-sy;
+
 if(Math.abs(dx)>25&&Math.abs(dx)>Math.abs(dy)){
 move(dx<0?-1:1);
 }
@@ -621,6 +589,7 @@ if(e.key==="ArrowRight"||e.key==="d")move(1);
 
 function endGame(){
 if(!running)return;
+
 running=false;
 music.pause();
 
@@ -630,15 +599,18 @@ document.getElementById(id).classList.add("hidden");
 
 document.getElementById("finalScore").textContent=Math.floor(score);
 document.getElementById("finalCoins").textContent=runCoins;
+
 document.getElementById("overTitle").textContent="🇸🇾 انتهت الجولة!";
-document.getElementById("overSubtitle").textContent="حاول مرة ثانية ❤️";
+document.getElementById("overSubtitle").textContent="اصطدمت بعائق! حاول مرة ثانية ❤️";
 
 let records=readJSON("syriaRecords",[]);
 records.push({name:playerName,score:Math.floor(score)});
 records.sort((a,b)=>b.score-a.score);
+
 localStorage.setItem("syriaRecords",JSON.stringify(records.slice(0,10)));
 
 show("over");
+
 freedom.currentTime=0;
 freedom.play().catch(()=>{});
 }
@@ -656,13 +628,16 @@ return String(s).replace(/[&<>"']/g,c=>({
 
 function showRanking(){
 let r=readJSON("syriaRecords",[]);
+
 document.getElementById("rankList").innerHTML=
 r.length?r.map((x,i)=>`<p>${i+1}. ${safeText(x.name)} - ${x.score}</p>`).join(""):"لا توجد نتائج بعد";
+
 show("ranking");
 }
 
 function showHelp(){
 if(!running)return;
+
 running=false;
 music.pause();
 show("helpScreen");
@@ -681,9 +656,11 @@ running=false;
 music.pause();
 freedom.pause();
 freedom.currentTime=0;
+
 ["hud","flag","helpBtn","powerControls"].forEach(id=>{
 document.getElementById(id).classList.add("hidden");
 });
+
 show("start");
 }
 
