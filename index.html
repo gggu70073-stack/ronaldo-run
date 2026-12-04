@@ -25,7 +25,6 @@ input{text-align:center;width:85%;max-width:300px}
 .welcome h2{color:#ffd43b}
 .developer-name{color:#ffd43b;font-size:22px}
 .shopItem{background:#183c30;border:1px solid #d5aa36;border-radius:14px;padding:7px;width:95%;max-width:340px;margin:3px}
-.shopItem p{margin:4px;font-size:12px;color:#ddd}
 </style>
 </head>
 <body>
@@ -94,7 +93,7 @@ input{text-align:center;width:85%;max-width:300px}
 <p>اسحب يميناً أو يساراً لتغيير المسار.</p>
 <p>اجمع العملات وتجنب العوائق.</p>
 <p>اشترِ القوى واستخدمها أثناء اللعب.</p>
-<p>المطارد خلفك للزينة فقط.</p>
+<p>بشار الأسد يلاحقك خلفك بفارق 0.3 ثانية.</p>
 <button onclick="backGame()">رجوع للعبة</button>
 </div>
 
@@ -163,6 +162,11 @@ let magnet=0,shield=0,goldShield=0,speedBoost=0;
 let doubleCoins=0,freezeTime=0,ghostTime=0;
 let magnetPlusTime=0,jumpTime=0,electricTime=0;
 
+/* تعديل المطارد فقط */
+let chaserX=300;
+let playerHistory=[];
+const chaserDelay=300;
+
 function save(){
  localStorage.setItem("syriaWallet",wallet);
  localStorage.setItem("syriaItems",JSON.stringify(inventory));
@@ -208,6 +212,11 @@ function startGame(){
 
  player.lane=1;
  player.x=300;
+
+ /* بدء سجل حركة اللاعب للمطارد */
+ chaserX=300;
+ playerHistory=[{time:performance.now()-chaserDelay,x:300}];
+
  last=0;
  paused=false;
  running=true;
@@ -285,8 +294,9 @@ function drawCrowd(){
 }
 
 function drawChaser(){
- const x=player.x;
+ const x=chaserX;
  const y=835;
+
  ctx.globalAlpha=.7;
 
  ctx.fillStyle="#0007";
@@ -309,6 +319,40 @@ function drawChaser(){
  ctx.fillRect(x-18,y-5,36,6);
 
  ctx.globalAlpha=1;
+
+ /* اسم المطارد */
+ ctx.font="bold 19px Arial";
+ ctx.textAlign="center";
+ ctx.fillStyle="#fff";
+ ctx.strokeStyle="#000";
+ ctx.lineWidth=4;
+ ctx.strokeText("بشار الأسد",x,y-58);
+ ctx.fillText("بشار الأسد",x,y-58);
+}
+
+/* تحديث موقع المطارد حسب موقع اللاعب قبل 0.3 ثانية */
+function updateChaser(t){
+ playerHistory.push({time:t,x:player.x});
+
+ const targetTime=t-chaserDelay;
+
+ while(
+  playerHistory.length>2 &&
+  playerHistory[1].time<targetTime
+ ){
+  playerHistory.shift();
+ }
+
+ if(playerHistory.length>=2){
+  const a=playerHistory[0];
+  const b=playerHistory[1];
+  const span=b.time-a.time;
+  const ratio=span>0?(targetTime-a.time)/span:0;
+
+  chaserX=a.x+(b.x-a.x)*Math.max(0,Math.min(1,ratio));
+ }else if(playerHistory.length){
+  chaserX=playerHistory[0].x;
+ }
 }
 
 function drawPlayer(){
@@ -550,6 +594,9 @@ function loop(t){
  money=money.filter(m=>m.y<H+60);
 
  player.x+=(laneX(player.lane)-player.x)*Math.min(1,.28*dt);
+
+ /* المطارد يتحرك بعد حركة اللاعب بتأخير 0.3 ثانية */
+ updateChaser(t);
 
  score+=dt;
 
