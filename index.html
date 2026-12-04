@@ -3,508 +3,635 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>SYRIA RUN 13.0</title>
+<title>SYRIA RUN 14.0</title>
 <style>
 *{box-sizing:border-box;touch-action:manipulation}
-body{margin:0;background:#101820;color:white;font-family:Arial;text-align:center;overflow:hidden}
-canvas{display:block;width:100vw;height:100dvh}
-button,input{font-family:Arial;border:0;border-radius:12px;padding:11px;margin:4px;font-size:15px}
-button{background:#e5b93d;color:#171717;font-weight:bold}
-button:active{transform:scale(.96)}
-.screen{position:fixed;inset:0;background:linear-gradient(#102b32ee,#101820f5);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;overflow:auto;z-index:5}
+body{margin:0;background:#101820;color:white;font-family:Arial;overflow:hidden;text-align:center}
+canvas{display:block;width:100vw;height:100dvh;touch-action:none}
+.screen{position:fixed;inset:0;background:#101820f5;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:12px;z-index:10;overflow:auto}
 .hidden{display:none!important}
-h1{color:#f5d15a;font-size:34px;margin:8px}
-h2{color:#f5d15a}
-.panel{background:#ffffff16;border:1px solid #ffffff35;border-radius:16px;padding:12px;margin:8px;width:min(94%,420px)}
-#hud{position:fixed;top:5px;left:5px;right:5px;z-index:2;display:flex;justify-content:space-between;gap:4px;pointer-events:none}
-.stat{background:#071a1bdc;border:1px solid #ffffff44;border-radius:10px;padding:7px;font-size:13px}
-#powerBar{position:fixed;top:48px;right:5px;z-index:3}
-#powerMenu{position:fixed;top:88px;right:5px;z-index:4;background:#071a1bee;padding:7px;border-radius:12px;width:145px;max-height:55vh;overflow:auto}
-#powerMenu button{width:100%;font-size:12px;padding:8px;margin:2px}
-#helpBtn{position:fixed;bottom:10px;left:10px;z-index:3}
-#soundBtn{position:fixed;bottom:10px;right:10px;z-index:3}
-#status{position:fixed;top:95px;left:0;right:0;z-index:2;color:#ffe66a;font-weight:bold;pointer-events:none}
-.item{display:flex;justify-content:space-between;align-items:center;background:#ffffff15;border-radius:10px;padding:7px;margin:5px}
-.item button{padding:7px 10px;font-size:12px}
-.small{font-size:12px;color:#ddd}
+h1{color:#ffd43b;font-size:30px}
+button,input{font-size:15px;padding:11px;margin:5px;border:0;border-radius:12px}
+button{background:#ffd43b;color:#171717;font-weight:bold}
+input{text-align:center;width:85%;max-width:300px}
+#hud{position:fixed;top:8px;left:5px;right:5px;display:flex;justify-content:space-around;font-weight:bold;font-size:15px;pointer-events:none;z-index:3}
+#flag{position:fixed;right:5px;top:95px;width:65px;height:45px;z-index:3}
+#powerButton{position:fixed;top:48px;left:5px;z-index:5;background:#166c45;color:white}
+#powerControls{position:fixed;top:95px;left:5px;z-index:5;background:#102b22ee;border:1px solid #d5aa36;border-radius:12px;padding:6px;width:155px;max-height:60vh;overflow:auto}
+.power{display:block;width:100%;font-size:12px;padding:8px;background:#166c45;color:white;margin:3px 0}
+#helpBtn{position:fixed;top:48px;right:8px;z-index:4;font-size:13px}
+#status{position:fixed;top:150px;left:5px;color:white;font-size:12px;text-align:left;pointer-events:none;z-index:3;max-width:75%}
+.welcome{background:linear-gradient(145deg,#173d2c,#101820);border:2px solid #d5aa36;border-radius:22px;padding:14px 18px;width:90%;max-width:340px}
+.welcome h2{color:#ffd43b}
+.developer-name{color:#ffd43b;font-size:22px}
+.shopItem{background:#183c30;border:1px solid #d5aa36;border-radius:14px;padding:7px;width:95%;max-width:340px;margin:3px}
+.shopItem p{margin:4px;font-size:12px;color:#ddd}
 </style>
 </head>
 <body>
 
-<canvas id="game"></canvas>
+<canvas id="game" width="600" height="900"></canvas>
 
 <div id="hud" class="hidden">
- <div class="stat">🪙 <span id="coins">0</span></div>
- <div class="stat">⭐ <span id="score">0</span></div>
- <div class="stat">⏱️ <span id="time">0</span></div>
+<span>🪙 <b id="coins">0</b></span>
+<span>⏱️ <b id="time">0</b></span>
+<span>⭐ <b id="score">0</b></span>
 </div>
 
-<button id="powerBar" class="hidden" onclick="togglePowers()">⚡ القوى</button>
-<div id="powerMenu" class="hidden">
- <button onclick="activate('shield')">🛡️ درع</button>
- <button onclick="activate('magnet')">🧲 مغناطيس</button>
- <button onclick="activate('speed')">🚀 سرعة</button>
- <button onclick="activate('double')">💰 مضاعفة العملات</button>
- <button onclick="activate('freeze')">❄️ تجميد العقبات</button>
- <button onclick="activate('ghost')">👻 شبح</button>
- <button onclick="activate('jump')">⬆️ قفزة</button>
- <button onclick="activate('electric')">⚡ كهرباء</button>
+<img id="flag" class="hidden" src="syria_flag.png">
+
+<button id="powerButton" class="hidden" onclick="togglePowers()">⚡ القوى ▼</button>
+
+<div id="powerControls" class="hidden">
+<button class="power" onclick="activate('magnet')">🧲 مغناطيس <span id="magnetCount">0</span></button>
+<button class="power" onclick="activate('shield')">🛡️ درع <span id="shieldCount">0</span></button>
+<button class="power" onclick="activate('speed')">⚡ سرعة <span id="speedCount">0</span></button>
+<button class="power" onclick="activate('double')">💰 مضاعفة <span id="doubleCount">0</span></button>
+<button class="power" onclick="activate('freeze')">❄️ تجميد <span id="freezeCount">0</span></button>
+<button class="power" onclick="activate('ghost')">👻 اختفاء <span id="ghostCount">0</span></button>
+<button class="power" onclick="activate('magnetPlus')">🧲 مغناطيس قوي <span id="magnetPlusCount">0</span></button>
+<button class="power" onclick="activate('jump')">🚀 قفزة <span id="jumpCount">0</span></button>
+<button class="power" onclick="activate('electric')">⚡ حماية <span id="electricCount">0</span></button>
+<button class="power" onclick="activate('goldShield')">🌟 درع ذهبي <span id="goldShieldCount">0</span></button>
 </div>
 
 <div id="status"></div>
-<button id="helpBtn" class="hidden" onclick="showHelp()">❔ مساعدة</button>
-<button id="soundBtn" class="hidden" onclick="toggleSound()">🔊 الصوت</button>
+<button id="helpBtn" class="hidden" onclick="showHelp()">مساعدة</button>
 
-<div id="home" class="screen">
- <h1>🇸🇾 SYRIA RUN</h1>
- <h2>13.0</h2>
- <div class="panel">
-  <h3>أهلاً بالأحرار ❤️</h3>
-  <p>تطوير: ياسر الفاعوري</p>
-  <input id="playerName" placeholder="اكتب اسمك" maxlength="14">
-  <br>
-  <button onclick="startGame()">▶ ابدأ اللعب</button>
-  <button onclick="showShop()">🛒 المتجر</button>
-  <button onclick="showRanking()">🏆 الترتيب</button>
-  <p class="small">اجمع العملات وتجنب العقبات!</p>
- </div>
+<div id="start" class="screen">
+<h1>🇸🇾 SYRIA RUN 14.0</h1>
+<div class="welcome">
+<div style="font-size:42px">🇸🇾</div>
+<h2>أهلاً بالأحرار</h2>
+<p>مرحباً بكم في عالم</p>
+<h2>SYRIA RUN</h2>
+<hr>
+<small>إبداع وتطوير</small>
+<div class="developer-name">ياسر الفاعوري</div>
+<p>صنع بكل فخر ❤️</p>
+</div>
+<input id="playerName" maxlength="15" placeholder="اكتب اسم اللاعب">
+<button onclick="startGame()">ابدأ اللعب ▶</button>
+<button onclick="showShop()">🛒 المتجر</button>
+<button onclick="showRanking()">🏆 ترتيب اللاعبين</button>
 </div>
 
 <div id="shop" class="screen hidden">
- <h2>🛒 المتجر</h2>
- <p>عملاتك: <span id="shopCoins">0</span> 🪙</p>
- <div class="panel" id="shopItems"></div>
- <button onclick="backHome()">رجوع</button>
+<h1>🛒 المتجر السوري</h1>
+<p>رصيدك: 🪙 <b id="shopCoins">0</b></p>
+<div id="shopItems"></div>
+<button onclick="backHome()">رجوع</button>
 </div>
 
 <div id="ranking" class="screen hidden">
- <h2>🏆 أفضل النتائج</h2>
- <div class="panel" id="rankList"></div>
- <button onclick="backHome()">رجوع</button>
+<h1>🏆 ترتيب اللاعبين</h1>
+<div id="rankList"></div>
+<button onclick="backHome()">رجوع</button>
 </div>
 
 <div id="helpScreen" class="screen hidden">
- <h2>❔ طريقة اللعب</h2>
- <div class="panel">
-  <p>⬅️ اسحب لليسار للتحرك.</p>
-  <p>➡️ اسحب لليمين للتحرك.</p>
-  <p>⬆️ اسحب للأعلى للقفز.</p>
-  <p>اجمع العملات وتجنب الحواجز.</p>
-  <p>المطارد خلفك للزينة فقط، ولا يستطيع الإمساك بك.</p>
- </div>
- <button onclick="backGame()">رجوع للعبة</button>
+<h1>❓ المساعدة</h1>
+<p>اسحب يميناً أو يساراً لتغيير المسار.</p>
+<p>اجمع العملات وتجنب العوائق.</p>
+<p>اشترِ القوى واستخدمها أثناء اللعب.</p>
+<p>المطارد خلفك للزينة فقط.</p>
+<button onclick="backGame()">رجوع للعبة</button>
 </div>
 
 <div id="over" class="screen hidden">
- <h1>انتهت اللعبة!</h1>
- <div class="panel">
-  <h2>⭐ نتيجتك: <span id="finalScore">0</span></h2>
-  <p>🪙 العملات: <span id="finalCoins">0</span></p>
-  <button onclick="startGame()">🔄 العب مرة أخرى</button>
-  <button onclick="backHome()">🏠 الرئيسية</button>
- </div>
+<h1 id="overTitle">🇸🇾 انتهت الجولة</h1>
+<h2 id="overSubtitle">اصطدمت بعائق! حاول مرة ثانية ❤️</h2>
+<p>نتيجتك: <b id="finalScore">0</b></p>
+<p>عملات الجولة: <b id="finalCoins">0</b></p>
+<button onclick="startGame()">إعادة اللعب 🔄</button>
+<button onclick="backHome()">القائمة الرئيسية</button>
 </div>
+
+<audio id="music" src="music.mp3" loop></audio>
+<audio id="freedom" src="freedom.mp3"></audio>
 
 <script>
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
+const W=600,H=900;
 
-let W=600,H=900;
-canvas.width=W;canvas.height=H;
+const coinImg=new Image();
+coinImg.src="syria_coin.png";
+const flagImg=new Image();
+flagImg.src="syria_flag.png";
 
-let state="home";
-let lane=1;
-let playerY=740;
-let jump=0;
-let obstacles=[];
-let money=[];
-let score=0;
-let coins=Number(localStorage.getItem("syriaWallet")||0);
-let startTime=0;
-let elapsed=0;
-let speed=6;
-let spawn=0;
-let moneySpawn=0;
-let soundOn=true;
-let powers={};
-let shield=false;
-let magnet=false;
-let freeze=false;
-let ghost=false;
-let double=false;
-let electric=false;
-let powerEnd=0;
-let records=JSON.parse(localStorage.getItem("syriaRecords")||"[]");
-let inventory=JSON.parse(localStorage.getItem("syriaItems")||"{}");
+const music=document.getElementById("music");
+const freedom=document.getElementById("freedom");
+music.loop=true;
+music.volume=.45;
+
+const defaults={
+magnet:0,shield:0,speed:0,double:0,freeze:0,
+life:0,ghost:0,magnetPlus:0,jump:0,
+electric:0,goldShield:0
+};
 
 const shopData=[
- ["shield","🛡️ درع",20],
- ["magnet","🧲 مغناطيس",25],
- ["speed","🚀 سرعة",15],
- ["double","💰 مضاعفة العملات",30],
- ["freeze","❄️ تجميد العقبات",30],
- ["life","❤️ فرصة إضافية",45],
- ["ghost","👻 شبح",35],
- ["jump","⬆️ قفزة",35],
- ["electric","⚡ كهرباء",40],
- ["pouch","🎒 50 عملة",10]
+["magnet","🧲 مغناطيس",25,"يجذب العملات لمدة 6 ثوانٍ"],
+["shield","🛡️ درع سوريا",20,"يحميك من اصطدام واحد"],
+["speed","⚡ زيادة السرعة",15,"سرعة إضافية لمدة 4 ثوانٍ"],
+["double","💰 مضاعفة العملات",30,"تضاعف العملات لمدة 8 ثوانٍ"],
+["freeze","❄️ تجميد العوائق",30,"يوقف العوائق لمدة 3 ثوانٍ"],
+["life","❤️ حياة إضافية",45,"تنقذك من اصطدام واحد"],
+["pouch","💰 كيس عملات",10,"يضيف 50 عملة فوراً"],
+["ghost","👻 الاختفاء",35,"يحميك لمدة 5 ثوانٍ"],
+["magnetPlus","🧲 مغناطيس قوي",40,"يجذب العملات من كل المسارات"],
+["jump","🚀 قفزة خارقة",35,"تتجاوز العوائق لمدة 4 ثوانٍ"],
+["electric","⚡🛡️ حماية كهربائية",40,"تحميك لمدة 5 ثوانٍ"],
+["goldShield","🌟 الدرع الذهبي",55,"يتحمل اصطدامين"]
 ];
 
+function readJSON(key,fallback){
+ try{return JSON.parse(localStorage.getItem(key)||"null")||fallback}
+ catch(e){return fallback}
+}
+
+let wallet=Math.max(0,Number(localStorage.getItem("syriaWallet")||0));
+let inventory=Object.assign({},defaults,readJSON("syriaItems",{}));
+
+let player={lane:1,x:300};
+let obstacles=[],money=[];
+let score=0,runCoins=0,seconds=0,frame=0,roadMove=0;
+let running=false,last=0,playerName="لاعب";
+let paused=false;
+let magnet=0,shield=0,goldShield=0,speedBoost=0;
+let doubleCoins=0,freezeTime=0,ghostTime=0;
+let magnetPlusTime=0,jumpTime=0,electricTime=0;
+
 function save(){
- localStorage.setItem("syriaWallet",coins);
+ localStorage.setItem("syriaWallet",wallet);
  localStorage.setItem("syriaItems",JSON.stringify(inventory));
- localStorage.setItem("syriaRecords",JSON.stringify(records));
 }
 
 function show(id){
  document.querySelectorAll(".screen").forEach(x=>x.classList.add("hidden"));
- document.getElementById(id).classList.remove("hidden");
-}
-
-function laneX(n){return 170+n*130}
-
-function beep(freq=440,duration=.1){
- if(!soundOn)return;
- try{
-  let a=new AudioContext();
-  let o=a.createOscillator();
-  let g=a.createGain();
-  o.connect(g);g.connect(a.destination);
-  o.frequency.value=freq;
-  g.gain.value=.06;
-  o.start();
-  g.gain.exponentialRampToValueAtTime(.001,a.currentTime+duration);
-  o.stop(a.currentTime+duration);
- }catch(e){}
-}
-
-function toggleSound(){
- soundOn=!soundOn;
- document.getElementById("soundBtn").textContent=soundOn?"🔊 الصوت":"🔇 صامت";
- beep();
+ if(id)document.getElementById(id).classList.remove("hidden");
 }
 
 function togglePowers(){
- document.getElementById("powerMenu").classList.toggle("hidden");
+ const box=document.getElementById("powerControls");
+ box.classList.toggle("hidden");
+ document.getElementById("powerButton").textContent=
+ box.classList.contains("hidden")?"⚡ القوى ▼":"⚡ القوى ▲";
 }
 
-function activate(type){
- if(state!=="game")return;
- let key=type;
- if(type==="life"){
-  inventory.life=(inventory.life||0)+1;
-  save();
-  document.getElementById("status").textContent="❤️ فرصة إضافية جاهزة";
-  return;
- }
- if(type==="pouch")return;
- if((inventory[key]||0)<=0){
-  document.getElementById("status").textContent="لا تملك هذه القوة في المتجر!";
-  return;
- }
- inventory[key]--;
- powers[type]=Date.now()+8000;
- save();
- document.getElementById("powerMenu").classList.add("hidden");
- document.getElementById("status").textContent="تم تفعيل القوة!";
- beep(700,.2);
-}
+function laneX(l){return 140+l*160}
 
 function startGame(){
- show("home");
- state="game";
- lane=1;
- playerY=740;
- jump=0;
+ playerName=document.getElementById("playerName").value.trim()||"لاعب";
+
+ music.pause();
+ freedom.pause();
+ freedom.currentTime=0;
+ music.currentTime=0;
+ music.play().catch(()=>{});
+
+ show(null);
+
+ ["hud","flag","helpBtn","powerButton"].forEach(id=>{
+  document.getElementById(id).classList.remove("hidden");
+ });
+ document.getElementById("powerControls").classList.add("hidden");
+ document.getElementById("powerButton").textContent="⚡ القوى ▼";
+
  obstacles=[];
  money=[];
- score=0;
- speed=6;
- spawn=0;
- moneySpawn=0;
- startTime=Date.now();
- powers={};
- shield=false;
- magnet=false;
- freeze=false;
- ghost=false;
- double=false;
- electric=false;
- document.getElementById("hud").classList.remove("hidden");
- document.getElementById("powerBar").classList.remove("hidden");
- document.getElementById("helpBtn").classList.remove("hidden");
- document.getElementById("soundBtn").classList.remove("hidden");
- document.getElementById("powerMenu").classList.add("hidden");
+ score=runCoins=seconds=frame=roadMove=0;
+
+ magnet=shield=goldShield=speedBoost=doubleCoins=freezeTime=0;
+ ghostTime=magnetPlusTime=jumpTime=electricTime=0;
+
+ player.lane=1;
+ player.x=300;
+ last=0;
+ paused=false;
+ running=true;
+
  document.getElementById("status").textContent="";
- loop();
+ updateInventoryUI();
+
+ drawRoad();
+ drawCrowd();
+ drawPlayer();
+ requestAnimationFrame(loop);
 }
 
 function drawRoad(){
- ctx.fillStyle="#245d3b";
+ ctx.fillStyle="#687c50";
  ctx.fillRect(0,0,W,H);
 
- ctx.fillStyle="#555";
- ctx.fillRect(100,0,400,H);
+ for(let i=0;i<12;i++){
+  let y=(i*100+roadMove)%H;
+  ctx.fillStyle="#9b8062";
+  ctx.fillRect(0,y,62,75);
+  ctx.fillRect(538,y,62,75);
+ }
+
+ ctx.fillStyle="#30363a";
+ ctx.fillRect(65,0,470,H);
 
  ctx.strokeStyle="#fff";
  ctx.lineWidth=5;
- ctx.setLineDash([35,35]);
+ ctx.setLineDash([35,30]);
  ctx.beginPath();
- ctx.moveTo(233,0);ctx.lineTo(233,H);
- ctx.moveTo(366,0);ctx.lineTo(366,H);
+ ctx.moveTo(215,0);
+ ctx.lineTo(215,H);
+ ctx.moveTo(365,0);
+ ctx.lineTo(365,H);
  ctx.stroke();
  ctx.setLineDash([]);
+}
 
- ctx.fillStyle="#17472c";
- for(let i=0;i<20;i++){
-  let y=(i*70+(Date.now()/20)%70)%H;
-  ctx.fillRect(20,y,35,12);
-  ctx.fillRect(545,y+20,35,12);
+function drawSmallFlag(x,y){
+ ctx.fillStyle="#16803a";
+ ctx.fillRect(x,y,25,8);
+ ctx.fillStyle="#fff";
+ ctx.fillRect(x,y+8,25,8);
+ ctx.fillStyle="#111";
+ ctx.fillRect(x,y+16,25,8);
+ ctx.fillStyle="#d22";
+ for(let i=0;i<3;i++){
+  ctx.beginPath();
+  ctx.arc(x+6+i*7,y+12,2,0,Math.PI*2);
+  ctx.fill();
  }
- drawCrowd();
 }
 
 function drawCrowd(){
- for(let i=0;i<18;i++){
-  let x=i<9?25:575;
-  let y=(i*100+(Date.now()/35)%100)%H;
-  ctx.fillStyle=["#e6b83d","#eee","#d33","#2876c5"][i%4];
-  ctx.beginPath();
-  ctx.arc(x,y,9,0,Math.PI*2);
-  ctx.fill();
-  ctx.fillRect(x-7,y+9,14,23);
+ for(let i=0;i<12;i++){
+  let y=(i*85+roadMove*.7)%900;
+  for(let side of [0,1]){
+   let x=side===0?35:565;
+   ctx.fillStyle="#222";
+   ctx.beginPath();
+   ctx.arc(x,y,13,0,Math.PI*2);
+   ctx.fill();
+
+   ctx.fillStyle=["#d9a078","#b87950","#e5bd91"][i%3];
+   ctx.beginPath();
+   ctx.arc(x,y-5,8,0,Math.PI*2);
+   ctx.fill();
+
+   ctx.fillStyle="#16803a";
+   ctx.fillRect(x-12,y+13,24,25);
+   drawSmallFlag(x+12,y+5);
+  }
  }
 }
 
-function drawPlayer(){
- let x=laneX(lane);
- let y=playerY-jump;
- ctx.fillStyle="#111";
- ctx.beginPath();ctx.ellipse(x,y+32,23,10,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#e9b27f";
- ctx.beginPath();ctx.arc(x,y-24,15,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#e5e5e5";
- ctx.fillRect(x-13,y-9,26,37);
- ctx.fillStyle="#172b3c";
- ctx.fillRect(x-12,y+27,10,25);
- ctx.fillRect(x+2,y+27,10,25);
- ctx.fillStyle="#111";
- ctx.fillRect(x-15,y+49,14,7);
- ctx.fillRect(x+2,y+49,14,7);
- ctx.fillStyle="#d33";
- ctx.fillRect(x-13,y-8,26,5);
- if(shield){ctx.strokeStyle="#5ff";ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y,45,0,Math.PI*2);ctx.stroke();}
+function drawChaser(){
+ const x=player.x;
+ const y=835;
+ ctx.globalAlpha=.7;
+
+ ctx.fillStyle="#0007";
+ ctx.beginPath();
+ ctx.ellipse(x,y+25,34,10,0,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle="#292929";
+ ctx.fillRect(x-18,y-5,36,42);
+
+ ctx.fillStyle="#d9a078";
+ ctx.beginPath();
+ ctx.arc(x,y-20,17,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle="#222";
+ ctx.fillRect(x-17,y-36,34,8);
+
+ ctx.fillStyle="#b22";
+ ctx.fillRect(x-18,y-5,36,6);
+
+ ctx.globalAlpha=1;
 }
 
-function drawChaser(){
- let x=laneX(lane);
- let y=playerY+105;
- ctx.globalAlpha=.55;
- ctx.fillStyle="#151515";
- ctx.beginPath();ctx.ellipse(x,y+24,19,9,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#d5a17a";
- ctx.beginPath();ctx.arc(x,y-15,12,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#333";
- ctx.fillRect(x-12,y-3,24,29);
- ctx.fillStyle="#b22";
- ctx.fillRect(x-12,y-3,24,5);
- ctx.globalAlpha=1;
+function drawPlayer(){
+ ctx.fillStyle="#0006";
+ ctx.beginPath();
+ ctx.ellipse(player.x,770,38,12,0,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle="#111";
+ ctx.fillRect(player.x-20,750,16,43);
+ ctx.fillRect(player.x+5,750,16,43);
+
+ ctx.fillStyle="#fff";
+ ctx.fillRect(player.x-25,690,50,70);
+
+ ctx.fillStyle="#16803a";
+ ctx.fillRect(player.x-25,690,50,48);
+
+ if(flagImg.complete&&flagImg.naturalWidth){
+  ctx.drawImage(flagImg,player.x-19,704,38,23);
+ }
+
+ ctx.fillStyle="#d9a078";
+ ctx.beginPath();
+ ctx.arc(player.x,668,24,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle="#111";
+ ctx.fillRect(player.x-22,648,44,10);
+
+ if(shield>0||electricTime>0||goldShield>0){
+  ctx.strokeStyle=goldShield>0?"#ffd43b":"#36cfff";
+  ctx.lineWidth=7;
+  ctx.beginPath();
+  ctx.arc(player.x,715,52,0,Math.PI*2);
+  ctx.stroke();
+ }
+
+ if(jumpTime>0){
+  ctx.fillStyle="#fff";
+  ctx.font="bold 25px Arial";
+  ctx.fillText("🚀",player.x-12,620);
+ }
 }
 
 function drawObstacles(){
  obstacles.forEach(o=>{
   let x=laneX(o.lane);
-  if(o.type==="block"){
-   ctx.fillStyle="#b94a35";
-   ctx.fillRect(x-30,o.y-25,60,55);
-   ctx.fillStyle="#e6b83d";
-   ctx.fillRect(x-25,o.y-17,50,7);
+  if(o.type===0){
+   ctx.fillStyle="#ff8c00";
+   ctx.fillRect(x-48,o.y,96,90);
+   ctx.fillStyle="#222";
+   ctx.fillRect(x-48,o.y+12,96,15);
+   ctx.fillRect(x-48,o.y+55,96,15);
+   ctx.strokeStyle="#fff";
+   ctx.lineWidth=5;
+   ctx.strokeRect(x-48,o.y,96,90);
   }else{
-   ctx.fillStyle="#f0c33c";
-   ctx.fillRect(x-38,o.y-18,76,36);
-   ctx.fillStyle="#333";
-   ctx.fillRect(x-30,o.y-12,60,5);
+   ctx.fillStyle="#777";
+   ctx.beginPath();
+   ctx.moveTo(x-48,o.y+85);
+   ctx.lineTo(x-35,o.y+12);
+   ctx.lineTo(x+20,o.y);
+   ctx.lineTo(x+48,o.y+85);
+   ctx.closePath();
+   ctx.fill();
+   ctx.strokeStyle="#fff";
+   ctx.lineWidth=4;
+   ctx.stroke();
   }
  });
 }
 
 function drawMoney(){
  money.forEach(m=>{
-  ctx.fillStyle="#ffdc36";
-  ctx.beginPath();ctx.arc(laneX(m.lane),m.y,13,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#986500";
-  ctx.font="bold 16px Arial";
-  ctx.textAlign="center";
-  ctx.fillText("$",laneX(m.lane),m.y+6);
- });
-}
-
-function spawnThings(){
- spawn++;
- moneySpawn++;
- if(spawn>55){
-  obstacles.push({lane:Math.floor(Math.random()*3),y:-30,type:Math.random()>.5?"block":"bar"});
-  spawn=0;
- }
- if(moneySpawn>32){
-  money.push({lane:Math.floor(Math.random()*3),y:-20});
-  moneySpawn=0;
- }
-}
-
-function updateThings(){
- obstacles.forEach(o=>o.y+=freeze?0:speed);
- money.forEach(m=>m.y+=speed);
-
- obstacles=obstacles.filter(o=>o.y<H+50);
- money=money.filter(m=>m.y<H+30);
-
- let px=laneX(lane);
- money.forEach(m=>{
-  if(m.lane===lane&&Math.abs(m.y-playerY)<35){
-   coins+=double?2:1;
-   score+=5;
-   m.y=9999;
-   save();
-   beep(850,.08);
+  let x=laneX(m.lane);
+  if(coinImg.complete&&coinImg.naturalWidth){
+   ctx.drawImage(coinImg,x-22,m.y-22,44,44);
+  }else{
+   ctx.fillStyle="#ffd43b";
+   ctx.beginPath();
+   ctx.arc(x,m.y,19,0,Math.PI*2);
+   ctx.fill();
+   ctx.fillStyle="#573b00";
+   ctx.font="bold 18px Arial";
+   ctx.textAlign="center";
+   ctx.fillText("ل",x,m.y+6);
   }
-  if(magnet&&Math.abs(m.y-playerY)<150)m.lane=lane;
  });
+}
 
- money=money.filter(m=>m.y<9000);
+function updateInventoryUI(){
+ for(let k of Object.keys(defaults)){
+  let el=document.getElementById(k+"Count");
+  if(el)el.textContent=inventory[k]||0;
+ }
+}
 
- if(!ghost&&!jump&&!shield){
-  obstacles.forEach(o=>{
-   if(o.lane===lane&&Math.abs(o.y-playerY)<45){
-    if((inventory.life||0)>0){
-     inventory.life--;
-     o.y=9999;
-     save();
-     document.getElementById("status").textContent="❤️ استخدمت فرصة إضافية";
-    }else{
-     endGame();
-    }
+function activate(type){
+ if(!running)return;
+ if(!inventory[type]){
+  document.getElementById("status").textContent="لا تملك هذه القوة! اشترها من المتجر.";
+  return;
+ }
+
+ inventory[type]--;
+
+ const times={
+ magnet:360,shield:600,speed:240,double:480,
+ freeze:180,ghost:300,magnetPlus:480,jump:240,electric:300
+ };
+
+ if(type==="magnet")magnet=times[type];
+ if(type==="shield")shield=times[type];
+ if(type==="speed")speedBoost=times[type];
+ if(type==="double")doubleCoins=times[type];
+ if(type==="freeze")freezeTime=times[type];
+ if(type==="ghost")ghostTime=times[type];
+ if(type==="magnetPlus")magnetPlusTime=times[type];
+ if(type==="jump")jumpTime=times[type];
+ if(type==="electric")electricTime=times[type];
+ if(type==="goldShield")goldShield=2;
+
+ save();
+ updateInventoryUI();
+}
+
+function buy(type,cost){
+ if(wallet<cost){
+  alert("عملاتك غير كافية!");
+  return;
+ }
+
+ wallet-=cost;
+
+ if(type==="pouch")wallet+=50;
+ else inventory[type]=(inventory[type]||0)+1;
+
+ save();
+ renderShop();
+ updateInventoryUI();
+}
+
+function renderShop(){
+ document.getElementById("shopCoins").textContent=wallet;
+ document.getElementById("shopItems").innerHTML=shopData.map(item=>`
+ <div class="shopItem">
+ <button onclick="buy('${item[0]}',${item[2]})">${item[1]} - ${item[2]} 🪙</button>
+ <p>${item[3]}</p>
+ </div>
+ `).join("");
+}
+
+function loop(t){
+ if(!running||paused)return;
+
+ let dt=Math.min((t-last)/16.67||1,2);
+ last=t;
+ frame+=dt;
+ seconds+=dt/60;
+
+ let speed=(7+seconds*.16)*(speedBoost>0?1.7:1);
+ roadMove=(roadMove+speed*dt)%100;
+
+ speedBoost=Math.max(0,speedBoost-dt);
+ shield=Math.max(0,shield-dt);
+ magnet=Math.max(0,magnet-dt);
+ doubleCoins=Math.max(0,doubleCoins-dt);
+ freezeTime=Math.max(0,freezeTime-dt);
+ ghostTime=Math.max(0,ghostTime-dt);
+ magnetPlusTime=Math.max(0,magnetPlusTime-dt);
+ jumpTime=Math.max(0,jumpTime-dt);
+ electricTime=Math.max(0,electricTime-dt);
+
+ if(frame>Math.max(32,68-seconds*.5)){
+  obstacles.push({
+   lane:Math.floor(Math.random()*3),
+   y:-110,
+   type:Math.random()<.5?0:1
+  });
+  frame=0;
+ }
+
+ if(Math.random()<.035*dt){
+  money.push({lane:Math.floor(Math.random()*3),y:-40});
+ }
+
+ if(freezeTime<=0){
+  obstacles.forEach(o=>o.y+=speed*dt);
+ }
+
+ money.forEach(m=>m.y+=speed*dt);
+
+ if(magnet>0||magnetPlusTime>0){
+  money.forEach(m=>{
+   if(magnetPlusTime>0||Math.abs(m.y-720)<230){
+    m.lane=player.lane;
+    m.y+=(720-m.y)*.12*dt;
    }
   });
  }
- obstacles=obstacles.filter(o=>o.y<9000);
 
- if(Date.now()>(powers.shield||0))shield=false;
- if(Date.now()>(powers.magnet||0))magnet=false;
- if(Date.now()>(powers.freeze||0))freeze=false;
- if(Date.now()>(powers.ghost||0))ghost=false;
- if(Date.now()>(powers.double||0))double=false;
- if(Date.now()>(powers.electric||0))electric=false;
+ for(let i=obstacles.length-1;i>=0;i--){
+  let o=obstacles[i];
+  let x=laneX(o.lane);
+  let hit=player.x-25<x+48&&player.x+25>x-48&&690<o.y+90&&760>o.y;
 
- shield=Date.now()<(powers.shield||0);
- magnet=Date.now()<(powers.magnet||0);
- freeze=Date.now()<(powers.freeze||0);
- ghost=Date.now()<(powers.ghost||0);
- double=Date.now()<(powers.double||0);
- electric=Date.now()<(powers.electric||0);
-}
+  if(hit&&jumpTime<=0){
+   if(shield>0||ghostTime>0||electricTime>0){
+    if(shield>0)shield=0;
+    obstacles.splice(i,1);
+   }else if(goldShield>0){
+    goldShield--;
+    obstacles.splice(i,1);
+   }else if(inventory.life>0){
+    inventory.life--;
+    save();
+    obstacles.splice(i,1);
+    document.getElementById("status").textContent="❤️ نجوت بالحياة الإضافية!";
+   }else{
+    endGame();
+    return;
+   }
+  }
+ }
 
-function updateHUD(){
- elapsed=Math.floor((Date.now()-startTime)/1000);
- document.getElementById("coins").textContent=coins;
- document.getElementById("score").textContent=score;
- document.getElementById("time").textContent=elapsed;
-}
+ for(let i=money.length-1;i>=0;i--){
+  let m=money[i];
+  if(m.lane===player.lane&&m.y>675&&m.y<785){
+   let earned=doubleCoins>0?2:1;
+   runCoins+=earned;
+   wallet+=earned;
+   money.splice(i,1);
+   save();
+  }
+ }
 
-function loop(){
- if(state!=="game")return;
- ctx.clearRect(0,0,W,H);
+ obstacles=obstacles.filter(o=>o.y<H+120);
+ money=money.filter(m=>m.y<H+60);
+
+ player.x+=(laneX(player.lane)-player.x)*Math.min(1,.28*dt);
+
+ score+=dt;
+
  drawRoad();
- spawnThings();
- updateThings();
- if(state!=="game")return;
- score++;
- speed=Math.min(12,6+score/1500);
- drawChaser();
- drawObstacles();
+ drawCrowd();
  drawMoney();
+ drawObstacles();
+ drawChaser();
  drawPlayer();
- updateHUD();
+
+ document.getElementById("coins").textContent=wallet;
+ document.getElementById("score").textContent=Math.floor(score);
+ document.getElementById("time").textContent=Math.floor(seconds);
+
+ let a=[];
+ if(magnet>0)a.push("مغناطيس");
+ if(shield>0)a.push("درع");
+ if(speedBoost>0)a.push("سرعة");
+ if(doubleCoins>0)a.push("ضعف العملات");
+ if(freezeTime>0)a.push("تجميد");
+ if(ghostTime>0)a.push("اختفاء");
+ if(magnetPlusTime>0)a.push("مغناطيس قوي");
+ if(jumpTime>0)a.push("قفزة");
+ if(electricTime>0)a.push("حماية كهربائية");
+ if(goldShield>0)a.push("درع ذهبي "+goldShield);
+ if(inventory.life>0)a.push("حياة إضافية "+inventory.life);
+
+ document.getElementById("status").textContent=a.join(" | ");
  requestAnimationFrame(loop);
 }
 
 function move(dir){
- if(state!=="game")return;
- if(dir==="left")lane=Math.max(0,lane-1);
- if(dir==="right")lane=Math.min(2,lane+1);
- if(dir==="jump"){
-  if(jump===0){
-   jump=100;
-   let timer=setInterval(()=>{
-    jump-=10;
-    if(jump<=0){jump=0;clearInterval(timer);}
-   },35);
-  }
+ if(running&&!paused){
+  player.lane=Math.max(0,Math.min(2,player.lane+dir));
  }
 }
 
-let touchX=0,touchY=0;
+let sx=0,sy=0;
+
 canvas.addEventListener("touchstart",e=>{
- touchX=e.touches[0].clientX;
- touchY=e.touches[0].clientY;
+ if(!running||paused)return;
+ sx=e.changedTouches[0].clientX;
+ sy=e.changedTouches[0].clientY;
 },{passive:true});
 
 canvas.addEventListener("touchend",e=>{
- let dx=e.changedTouches[0].clientX-touchX;
- let dy=e.changedTouches[0].clientY-touchY;
- if(Math.abs(dx)>Math.abs(dy)){
-  move(dx>0?"right":"left");
- }else if(dy< -25){
-  move("jump");
+ if(!running||paused)return;
+ let dx=e.changedTouches[0].clientX-sx;
+ let dy=e.changedTouches[0].clientY-sy;
+ if(Math.abs(dx)>25&&Math.abs(dx)>Math.abs(dy)){
+  move(dx<0?-1:1);
  }
 },{passive:true});
 
 document.addEventListener("keydown",e=>{
- if(e.key==="ArrowLeft"||e.key==="a")move("left");
- if(e.key==="ArrowRight"||e.key==="d")move("right");
- if(e.key==="ArrowUp"||e.key===" ")move("jump");
+ if(e.key==="ArrowLeft"||e.key==="a")move(-1);
+ if(e.key==="ArrowRight"||e.key==="d")move(1);
 });
 
 function endGame(){
- if(state!=="game")return;
- state="over";
- records.push({
-  name:document.getElementById("playerName").value||"لاعب",
-  score:score
+ if(!running)return;
+
+ running=false;
+ paused=false;
+ music.pause();
+
+ ["hud","flag","helpBtn","powerButton"].forEach(id=>{
+  document.getElementById(id).classList.add("hidden");
  });
+ document.getElementById("powerControls").classList.add("hidden");
+
+ document.getElementById("finalScore").textContent=Math.floor(score);
+ document.getElementById("finalCoins").textContent=runCoins;
+
+ let records=readJSON("syriaRecords",[]);
+ records.push({name:playerName,score:Math.floor(score)});
  records.sort((a,b)=>b.score-a.score);
- records=records.slice(0,10);
- save();
- document.getElementById("finalScore").textContent=score;
- document.getElementById("finalCoins").textContent=coins;
- document.getElementById("hud").classList.add("hidden");
- document.getElementById("powerBar").classList.add("hidden");
- document.getElementById("helpBtn").classList.add("hidden");
- document.getElementById("soundBtn").classList.add("hidden");
+ localStorage.setItem("syriaRecords",JSON.stringify(records.slice(0,10)));
+
  show("over");
- beep(180,.4);
-}
-
-function renderShop(){
- document.getElementById("shopCoins").textContent=coins;
- let html="";
- shopData.forEach(([id,name,cost])=>{
-  html+=`<div class="item"><span>${name} - ${cost} 🪙</span><button onclick="buy('${id}',${cost})">شراء</button></div>`;
- });
- document.getElementById("shopItems").innerHTML=html;
-}
-
-function buy(id,cost){
- if(coins<cost){
-  alert("عملاتك غير كافية!");
-  return;
- }
- coins-=cost;
- if(id==="pouch")coins+=50;
- else inventory[id]=(inventory[id]||0)+1;
- save();
- renderShop();
- beep(650,.15);
+ freedom.currentTime=0;
+ freedom.play().catch(()=>{});
 }
 
 function showShop(){
@@ -512,41 +639,60 @@ function showShop(){
  show("shop");
 }
 
-function showRanking(){
- let html="";
- if(records.length===0)html="لا توجد نتائج بعد";
- records.forEach((r,i)=>{
-  html+=`<p>${i+1}. ${safeText(r.name)} : ${r.score} ⭐</p>`;
- });
- document.getElementById("rankList").innerHTML=html;
- show("ranking");
-}
-
-function safeText(t){
- return String(t).replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+function safeText(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
 
+function showRanking(){
+ let r=readJSON("syriaRecords",[]);
+ document.getElementById("rankList").innerHTML=
+ r.length?r.map((x,i)=>`<p>${i+1}. ${safeText(x.name)} - ${x.score}</p>`).join(""):"لا توجد نتائج بعد";
+ show("ranking");
+}
+
 function showHelp(){
- state="paused";
+ if(!running)return;
+ paused=true;
+ music.pause();
+ document.getElementById("powerControls").classList.add("hidden");
  show("helpScreen");
 }
 
 function backGame(){
- show("home");
- state="home";
- document.getElementById("hud").classList.add("hidden");
- document.getElementById("powerBar").classList.add("hidden");
- document.getElementById("helpBtn").classList.add("hidden");
- document.getElementById("soundBtn").classList.add("hidden");
+ show(null);
+ paused=false;
+ last=0;
+ if(running){
+  music.play().catch(()=>{});
+  requestAnimationFrame(loop);
+ }
 }
 
 function backHome(){
- state="home";
- show("home");
+ running=false;
+ paused=false;
+ music.pause();
+ freedom.pause();
+ freedom.currentTime=0;
+
+ ["hud","flag","helpBtn","powerButton"].forEach(id=>{
+  document.getElementById(id).classList.add("hidden");
+ });
+ document.getElementById("powerControls").classList.add("hidden");
+ show("start");
 }
 
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden){
+  music.pause();
+ }else if(running&&!paused){
+  music.play().catch(()=>{});
+ }
+});
+
+renderShop();
 drawRoad();
 </script>
 </body>
