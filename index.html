@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>SYRIA RUN 9.0</title>
+<title>SYRIA RUN 10.0</title>
 <style>
 *{box-sizing:border-box;touch-action:manipulation}
 body{margin:0;background:#101820;color:white;font-family:Arial;overflow:hidden;text-align:center}
@@ -25,7 +25,6 @@ input{text-align:center;width:85%;max-width:300px}
 .welcome h2{color:#ffd43b}
 .developer-name{color:#ffd43b;font-size:22px}
 .shopItem{background:#183c30;border:1px solid #d5aa36;border-radius:14px;padding:7px;width:95%;max-width:340px;margin:3px}
-.shopItem p{margin:4px;font-size:12px;color:#ddd}
 </style>
 </head>
 <body>
@@ -57,7 +56,7 @@ input{text-align:center;width:85%;max-width:300px}
 <div id="status"></div>
 
 <div id="start" class="screen">
-<h1>🇸🇾 SYRIA RUN 9.0</h1>
+<h1>🇸🇾 SYRIA RUN 10.0</h1>
 <div class="welcome">
 <div style="font-size:42px">🇸🇾</div>
 <h2>أهلاً بالأحرار</h2>
@@ -67,6 +66,7 @@ input{text-align:center;width:85%;max-width:300px}
 <small>إبداع وتطوير</small>
 <div class="developer-name">ياسر الفاعوري</div>
 <p>صنع بكل فخر ❤️</p>
+<p>🏃 مطاردة جديدة!</p>
 </div>
 <input id="playerName" maxlength="15" placeholder="اكتب اسم اللاعب">
 <button onclick="startGame()">ابدأ اللعب ▶</button>
@@ -92,7 +92,7 @@ input{text-align:center;width:85%;max-width:300px}
 <p>اسحب يميناً أو يساراً لتغيير المسار.</p>
 <p>اجمع العملات وتجنب العوائق.</p>
 <p>اشترِ القوى من المتجر واستخدمها أثناء اللعب.</p>
-<p>لا توجد مطاردة في هذه النسخة!</p>
+<p>🏃 المطارد يتبعك لكنه لا يستطيع الإمساك بك!</p>
 <button onclick="backGame()">رجوع للعبة</button>
 </div>
 
@@ -163,6 +163,10 @@ let magnet=0,shield=0,goldShield=0,speedBoost=0;
 let doubleCoins=0,freezeTime=0,ghostTime=0;
 let magnetPlusTime=0,jumpTime=0,electricTime=0;
 
+// بيانات المطارد: للعرض فقط، ولا تدخل في التصادم
+let chaserX=300;
+let chaserPhase=0;
+
 function save(){
 localStorage.setItem("syriaWallet",wallet);
 localStorage.setItem("syriaItems",JSON.stringify(inventory));
@@ -197,6 +201,8 @@ ghostTime=magnetPlusTime=jumpTime=electricTime=0;
 
 player.lane=1;
 player.x=300;
+chaserX=300;
+chaserPhase=0;
 
 last=0;
 running=true;
@@ -266,6 +272,112 @@ ctx.fillRect(x-12,y+13,24,25);
 drawSmallFlag(x+12,y+5);
 }
 }
+}
+
+// شخصية المطارد الكرتونية
+function drawChaser(){
+let x=chaserX;
+let bob=Math.sin(chaserPhase*.16)*5;
+let y=555+bob;
+
+ctx.save();
+ctx.textAlign="center";
+
+// ظل
+ctx.fillStyle="#0006";
+ctx.beginPath();
+ctx.ellipse(x,650,34,10,0,0,Math.PI*2);
+ctx.fill();
+
+// الجسم
+ctx.fillStyle="#252b36";
+ctx.fillRect(x-25,y+42,50,72);
+
+// القميص
+ctx.fillStyle="#eee";
+ctx.fillRect(x-10,y+44,20,48);
+
+// ربطة العنق
+ctx.fillStyle="#b52d35";
+ctx.beginPath();
+ctx.moveTo(x,y+48);
+ctx.lineTo(x-7,y+58);
+ctx.lineTo(x,y+91);
+ctx.lineTo(x+7,y+58);
+ctx.closePath();
+ctx.fill();
+
+// الذراعان
+ctx.strokeStyle="#252b36";
+ctx.lineWidth=12;
+ctx.lineCap="round";
+ctx.beginPath();
+ctx.moveTo(x-20,y+55);
+ctx.lineTo(x-36,y+83);
+ctx.moveTo(x+20,y+55);
+ctx.lineTo(x+36,y+83);
+ctx.stroke();
+
+// اليدان
+ctx.fillStyle="#d9a078";
+ctx.beginPath();
+ctx.arc(x-36,y+84,8,0,Math.PI*2);
+ctx.arc(x+36,y+84,8,0,Math.PI*2);
+ctx.fill();
+
+// الرقبة
+ctx.fillStyle="#d9a078";
+ctx.fillRect(x-9,y+28,18,20);
+
+// الرأس
+ctx.fillStyle="#d9a078";
+ctx.beginPath();
+ctx.arc(x,y+5,27,0,Math.PI*2);
+ctx.fill();
+
+// الشعر
+ctx.fillStyle="#252020";
+ctx.beginPath();
+ctx.arc(x,y-5,27,Math.PI,Math.PI*2);
+ctx.fill();
+ctx.fillRect(x-27,y-5,7,12);
+ctx.fillRect(x+20,y-5,7,12);
+
+// الحواجب
+ctx.strokeStyle="#30201b";
+ctx.lineWidth=3;
+ctx.beginPath();
+ctx.moveTo(x-17,y-3);
+ctx.lineTo(x-5,y-5);
+ctx.moveTo(x+5,y-5);
+ctx.lineTo(x+17,y-3);
+ctx.stroke();
+
+// العينان
+ctx.fillStyle="#171717";
+ctx.beginPath();
+ctx.arc(x-10,y+4,3,0,Math.PI*2);
+ctx.arc(x+10,y+4,3,0,Math.PI*2);
+ctx.fill();
+
+// الفم
+ctx.strokeStyle="#713c34";
+ctx.lineWidth=2;
+ctx.beginPath();
+ctx.moveTo(x-7,y+18);
+ctx.lineTo(x+7,y+18);
+ctx.stroke();
+
+// الاسم
+ctx.fillStyle="#fff";
+ctx.font="bold 17px Arial";
+ctx.fillText("بشار",x,y-35);
+
+ctx.fillStyle="#ffd43b";
+ctx.font="bold 13px Arial";
+ctx.fillText("يطاردك!",x,y-51);
+
+ctx.restore();
 }
 
 function drawPlayer(){
@@ -439,6 +551,11 @@ let dt=Math.min((t-last)/16.67||1,2);
 last=t;
 frame+=dt;
 seconds+=dt/60;
+chaserPhase+=dt;
+
+// المطارد يتبع حركة اللاعب من بعيد
+// لا يوجد أي تصادم أو خسارة بسببه
+chaserX+=(player.x-chaserX)*.035*dt;
 
 let speed=(7+seconds*.16)*(speedBoost>0?1.7:1);
 
@@ -533,6 +650,7 @@ drawRoad();
 drawCrowd();
 drawMoney();
 drawObstacles();
+drawChaser();
 drawPlayer();
 
 document.getElementById("coins").textContent=wallet;
