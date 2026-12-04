@@ -4,71 +4,219 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>RONALDO RUN 3.1</title>
+<title>RONALDO RUN 5.0</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101820;color:white;text-align:center;font-family:Arial;overflow:hidden}
 h1{color:#ffd43b;margin:8px;font-size:25px}
-#info{font-size:17px;margin:7px}
+#info{font-size:15px;margin:7px}
 canvas{display:block;margin:auto;width:100%;max-width:420px;height:auto;border:2px solid white;background:#277c39;touch-action:none}
-#start{background:#16c76b;position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:100;width:190px;border:0;border-radius:12px;padding:14px;font-size:22px;font-weight:bold}
-#hint{font-size:13px;color:#ccc;margin:7px}
+#controls{display:flex;justify-content:center;gap:7px;margin:8px auto;flex-wrap:wrap}
+button{border:0;border-radius:10px;padding:10px 14px;font-size:16px;font-weight:bold}
+#start{background:#16c76b;color:white;min-width:130px}
+.menu{background:#263746;color:white}
+#hint{font-size:12px;color:#ccc;margin:5px}
+.panel{position:fixed;inset:0;background:#07111eef;z-index:200;display:none;align-items:center;justify-content:center;padding:15px}
+.panelBox{width:100%;max-width:350px;max-height:85vh;overflow:auto;background:#172b3c;border:2px solid #ffd43b;border-radius:16px;padding:18px}
+.panel h2{color:#ffd43b;margin:5px 0 15px}
+.panel input{width:100%;padding:12px;border-radius:9px;border:0;font-size:18px;text-align:center;margin:8px 0}
+.item{background:#263e51;border-radius:10px;padding:12px;margin:8px 0;text-align:right}
+.item button{background:#ffd43b;color:#111;padding:7px 12px}
+.close{background:#e74c3c;color:white;margin-top:10px;width:100%}
+.gold{color:#ffd43b}
+.instagram{color:#ffb6d9;font-weight:bold;font-size:22px}
 </style>
 </head>
 <body>
 
-<h1>RONALDO RUN 3.1 ⚽</h1>
+<h1>RONALDO RUN 5.0 ⚽</h1>
 <div id="info">النقاط: 0 | العملات: 0</div>
 <canvas id="game" width="400" height="600"></canvas>
+
+<div id="controls">
 <button id="start" onclick="startGame()">PLAY ▶</button>
-<div id="hint">اسحب يميناً ويساراً وللأعلى والأسفل للتحكم</div>
+<button class="menu" onclick="openShop()">🛒 المتجر</button>
+<button class="menu" onclick="showRanking()">🏆 الترتيب</button>
+<button class="menu" onclick="showHelp()">❔ المساعدة</button>
+</div>
+<div id="hint">اسحب بإصبعك للتحكم</div>
+
+<div class="panel" id="namePanel">
+ <div class="panelBox">
+  <h2>⚽ أهلاً بك في RONALDO RUN</h2>
+  <p>اكتب اسمك قبل اللعب</p>
+  <input id="nameInput" maxlength="16" placeholder="اسم اللاعب">
+  <button style="background:#16c76b;color:white;width:100%" onclick="saveName()">حفظ الاسم والبدء</button>
+  <p class="gold">تطوير: ياسر الفاعوري</p>
+ </div>
+</div>
+
+<div class="panel" id="shopPanel">
+ <div class="panelBox">
+  <h2>🛒 متجر اللاعبين</h2>
+  <p>رصيدك: <b class="gold" id="shopCoins">0</b> 🪙</p>
+  <div id="shopItems"></div>
+  <button class="close" onclick="closePanels()">إغلاق</button>
+ </div>
+</div>
+
+<div class="panel" id="rankPanel">
+ <div class="panelBox">
+  <h2>🏆 أفضل اللاعبين</h2>
+  <div id="rankList"></div>
+  <p style="font-size:12px;color:#bbb">الترتيب محفوظ على هذا الجهاز فقط</p>
+  <button class="close" onclick="closePanels()">إغلاق</button>
+ </div>
+</div>
+
+<div class="panel" id="helpPanel">
+ <div class="panelBox">
+  <h2>🎮 طريقة اللعب</h2>
+  <p>⬅️ اسحب لليسار: تغيير المسار</p>
+  <p>➡️ اسحب لليمين: تغيير المسار</p>
+  <p>⬆️ اسحب للأعلى: قفز</p>
+  <p>⬇️ اسحب للأسفل: انزلاق</p>
+  <p>🏆 اجمع الكرة الذهبية والعملات</p>
+  <p>🧲 اجمع القوى لتحصل على مزايا</p>
+  <hr style="border-color:#526879">
+  <p>📸 Instagram</p>
+  <div class="instagram">u.tis</div>
+  <button class="close" onclick="closePanels()">إغلاق</button>
+ </div>
+</div>
 
 <script>
 const c=document.getElementById("game");
 const ctx=c.getContext("2d");
 const info=document.getElementById("info");
 const startBtn=document.getElementById("start");
+const $=id=>document.getElementById(id);
+
 const ballonImg=new Image();
 ballonImg.src="ballon_dor.png";
 
-let lane=1,score=0,coins=0,speed=4;
+function readJSON(key,fallback){
+ try{
+  const v=JSON.parse(localStorage.getItem(key));
+  return v===null?fallback:v;
+ }catch(e){return fallback}
+}
+
+let playerName=localStorage.getItem("rr_name")||"";
+let coins=Number(localStorage.getItem("rr_coins"))||0;
+let best=Number(localStorage.getItem("rr_best"))||0;
+let ranking=readJSON("rr_rank",[]);
+let inventory=readJSON("rr_inventory",{
+ magnet:0,shield:0,speed:0,double:0,slow:0,life:0
+});
+
+inventory={
+ magnet:Number(inventory.magnet)||0,
+ shield:Number(inventory.shield)||0,
+ speed:Number(inventory.speed)||0,
+ double:Number(inventory.double)||0,
+ slow:Number(inventory.slow)||0,
+ life:Number(inventory.life)||0
+};
+
+let lane=1,score=0,speed=4;
 let obstacles=[],gold=[],powerups=[];
 let jumping=0,sliding=0;
 let playing=false,frame=0,roadMove=0;
-let magnet=0,lastTime=0,welcome=true;
+let magnet=0,shield=0,speedBoost=0;
+let doubleCoins=0,slowTime=0,extraLife=0;
+let hitCooldown=0;
+let lastTime=0,welcome=true,powerTimer=0,scoreFraction=0;
+let elapsedTime=0;
 
-// ميسي
-let messiLane=1;
-let messiX=200;
-let messiDistance=125;
-let messiTarget=1;
-let messiMoveTimer=0;
+let messiX=200,messiDistance=125;
+let messiTarget=1,messiMoveTimer=0;
 
 const X=n=>80+n*120;
+
+function saveData(){
+ localStorage.setItem("rr_coins",coins);
+ localStorage.setItem("rr_best",best);
+ localStorage.setItem("rr_rank",JSON.stringify(ranking));
+ localStorage.setItem("rr_inventory",JSON.stringify(inventory));
+}
+
+function updateInfo(){
+ info.innerText="النقاط: "+score+" | العملات: "+coins+
+ (magnet>0?" | 🧲":"")+
+ (shield>0?" | 🛡️":"")+
+ (speedBoost>0?" | ⚡":"")+
+ (doubleCoins>0?" | ×2":"")+
+ (slowTime>0?" | 🐌":"")+
+ (extraLife>0?" | ❤️":"");
+}
+
+function closePanels(){
+ document.querySelectorAll(".panel").forEach(p=>p.style.display="none");
+}
+
+function checkPlayerName(){
+ playerName=localStorage.getItem("rr_name")||"";
+ if(!playerName){
+  welcome=true;
+  startBtn.style.display="none";
+  $("namePanel").style.display="flex";
+ }else{
+  welcome=false;
+  startBtn.style.display="inline-block";
+ }
+}
+
+function saveName(){
+ let v=$("nameInput").value.trim();
+ if(!v){alert("اكتب اسمك أولاً");return}
+ playerName=v.slice(0,16);
+ localStorage.setItem("rr_name",playerName);
+ welcome=false;
+ closePanels();
+ startBtn.style.display="inline-block";
+ draw();
+}
 
 function move(n){
  if(playing)lane=Math.max(0,Math.min(2,lane+n));
 }
 function jump(){
- if(playing && jumping<=0 && sliding<=0)jumping=28;
+ if(playing&&jumping<=0&&sliding<=0)jumping=28;
 }
 function slide(){
- if(playing && jumping<=0)sliding=25;
+ if(playing&&jumping<=0)sliding=25;
 }
 
 function startGame(){
- lane=1;score=0;coins=0;speed=4;
+ if(!playerName){
+  $("namePanel").style.display="flex";
+  return;
+ }
+
+ lane=1;score=0;speed=4;
  obstacles=[];gold=[];powerups=[];
- jumping=0;sliding=0;magnet=0;
+ jumping=0;sliding=0;
+ magnet=0;shield=0;speedBoost=0;
+ doubleCoins=0;slowTime=0;extraLife=0;
+ hitCooldown=0;
  frame=0;roadMove=0;lastTime=0;
- messiLane=1;
- messiX=X(1);
- messiDistance=125;
- messiTarget=1;
- messiMoveTimer=0;
+ powerTimer=0;scoreFraction=0;elapsedTime=0;
+ messiX=X(1);messiDistance=125;
+ messiTarget=1;messiMoveTimer=0;
+
+ if(inventory.magnet>0){inventory.magnet--;magnet=500}
+ if(inventory.shield>0){inventory.shield--;shield=500}
+ if(inventory.speed>0){inventory.speed--;speedBoost=500}
+ if(inventory.double>0){inventory.double--;doubleCoins=500}
+ if(inventory.slow>0){inventory.slow--;slowTime=500}
+ if(inventory.life>0){inventory.life--;extraLife=1}
+
+ saveData();
  playing=true;welcome=false;
  startBtn.style.display="none";
- info.innerText="النقاط: 0 | العملات: 0";
+ closePanels();
+ updateInfo();
  requestAnimationFrame(loop);
 }
 
@@ -80,15 +228,25 @@ function text(t,x,y,size,color){
  ctx.textAlign="left";
 }
 
+// المباني الأصلية
 function drawBackground(){
  ctx.fillStyle="#267d37";
  ctx.fillRect(0,0,400,600);
 
  for(let side of [0,1]){
-  let x=side===0?10:390;
-  for(let i=0;i<17;i++){
-   let y=(i*39+roadMove*2)%620;
-   text("👥",x,y,22,"white");
+  let base=side===0?0:340;
+  for(let i=0;i<9;i++){
+   let y=(i*75+roadMove*2)%660-60;
+   let x=base+(i%2)*8;
+   ctx.fillStyle=i%2?"#b9a17a":"#c8b28c";
+   ctx.fillRect(x,y,58,65);
+   ctx.fillStyle="#745d48";
+   ctx.fillRect(x+7,y+9,12,16);
+   ctx.fillRect(x+36,y+9,12,16);
+   ctx.fillRect(x+7,y+37,12,16);
+   ctx.fillRect(x+36,y+37,12,16);
+   ctx.fillStyle="#604832";
+   ctx.fillRect(x+23,y+39,12,26);
   }
  }
 
@@ -105,9 +263,19 @@ function drawBackground(){
  ctx.setLineDash([]);
 }
 
+function drawTimer(){
+ let total=Math.floor(elapsedTime);
+ let mins=Math.floor(total/60);
+ let secs=total%60;
+ let clock=String(mins).padStart(2,"0")+":"+String(secs).padStart(2,"0");
+
+ ctx.fillStyle="rgba(0,0,0,.65)";
+ ctx.fillRect(285,10,103,34);
+ text("⏱ "+clock,336,34,17,"#ffd43b");
+}
+
 function drawPlayer(){
- let x=X(lane);
- let y=470-jumping;
+ let x=X(lane),y=470-jumping;
 
  ctx.fillStyle="rgba(0,0,0,.3)";
  ctx.beginPath();
@@ -118,29 +286,21 @@ function drawPlayer(){
   ctx.fillStyle="#eee";
   ctx.fillRect(x-28,485,55,17);
   ctx.fillStyle="#e6ad80";
-  ctx.beginPath();
-  ctx.arc(x+28,487,12,0,Math.PI*2);
-  ctx.fill();
+  ctx.beginPath();ctx.arc(x+28,487,12,0,Math.PI*2);ctx.fill();
   return;
  }
 
  ctx.fillStyle="#e8b58c";
- ctx.beginPath();
- ctx.arc(x,y-55,16,0,Math.PI*2);
- ctx.fill();
-
+ ctx.beginPath();ctx.arc(x,y-55,16,0,Math.PI*2);ctx.fill();
  ctx.fillStyle="#30231d";
- ctx.beginPath();
- ctx.arc(x,y-62,16,Math.PI,Math.PI*2);
- ctx.fill();
+ ctx.beginPath();ctx.arc(x,y-62,16,Math.PI,Math.PI*2);ctx.fill();
 
  ctx.fillStyle="#f4f4f4";
  ctx.fillRect(x-17,y-38,34,48);
-
  ctx.fillStyle="#111";
- ctx.font="bold 9px Arial";
+ ctx.font="bold 8px Arial";
  ctx.textAlign="center";
- ctx.fillText("YASER",x,y-15);
+ ctx.fillText(playerName.slice(0,9).toUpperCase(),x,y-15);
  ctx.font="bold 12px Arial";
  ctx.fillText("7",x,y+5);
  ctx.textAlign="left";
@@ -150,13 +310,10 @@ function drawPlayer(){
  ctx.fillRect(x+16,y-34,7,22);
 
  let run=Math.sin(Date.now()/75)*7;
- ctx.strokeStyle="#eee";
- ctx.lineWidth=9;
+ ctx.strokeStyle="#eee";ctx.lineWidth=9;
  ctx.beginPath();
- ctx.moveTo(x-8,y+10);
- ctx.lineTo(x-12+run,y+35);
- ctx.moveTo(x+8,y+10);
- ctx.lineTo(x+12-run,y+35);
+ ctx.moveTo(x-8,y+10);ctx.lineTo(x-12+run,y+35);
+ ctx.moveTo(x+8,y+10);ctx.lineTo(x+12-run,y+35);
  ctx.stroke();
 
  ctx.fillStyle="#171717";
@@ -164,57 +321,39 @@ function drawPlayer(){
  ctx.fillRect(x+5-run,y+32,17,8);
 
  if(magnet>0)text("🧲",x,y-90,25,"yellow");
+ if(shield>0)text("🛡️",x,y-115,24,"white");
+ if(extraLife>0)text("❤️",x,y-140,22,"red");
 }
 
-// ميسي
 function drawMessi(){
- let x=messiX;
- let y=470+messiDistance;
-
+ let x=messiX,y=470+messiDistance;
  ctx.fillStyle="rgba(0,0,0,.3)";
- ctx.beginPath();
- ctx.ellipse(x,y+8,20,7,0,0,Math.PI*2);
- ctx.fill();
+ ctx.beginPath();ctx.ellipse(x,y+8,20,7,0,0,Math.PI*2);ctx.fill();
 
- // الشعر
  ctx.fillStyle="#65452c";
- ctx.beginPath();
- ctx.arc(x,y-48,16,0,Math.PI*2);
- ctx.fill();
-
- // الوجه
+ ctx.beginPath();ctx.arc(x,y-48,16,0,Math.PI*2);ctx.fill();
  ctx.fillStyle="#e6ad80";
- ctx.beginPath();
- ctx.arc(x,y-48,12,0,Math.PI*2);
- ctx.fill();
-
- // اللحية
+ ctx.beginPath();ctx.arc(x,y-48,12,0,Math.PI*2);ctx.fill();
  ctx.fillStyle="#493021";
  ctx.fillRect(x-10,y-43,20,9);
 
- // قميص الأرجنتين
  ctx.fillStyle="#80d9f5";
  ctx.fillRect(x-17,y-32,34,38);
  ctx.fillStyle="white";
  ctx.fillRect(x-6,y-32,12,38);
 
  let run=Math.sin(Date.now()/65)*7;
- ctx.strokeStyle="#eee";
- ctx.lineWidth=8;
+ ctx.strokeStyle="#eee";ctx.lineWidth=8;
  ctx.beginPath();
- ctx.moveTo(x-8,y+5);
- ctx.lineTo(x-12+run,y+25);
- ctx.moveTo(x+8,y+5);
- ctx.lineTo(x+12-run,y+25);
+ ctx.moveTo(x-8,y+5);ctx.lineTo(x-12+run,y+25);
+ ctx.moveTo(x+8,y+5);ctx.lineTo(x+12-run,y+25);
  ctx.stroke();
-
  text("MESSI",x,y-68,12,"white");
 }
 
 function drawObjects(){
  for(let o of obstacles){
   let x=X(o.lane);
-
   if(o.type===0){
    ctx.fillStyle="#d52c24";
    ctx.fillRect(x-39,o.y-40,78,72);
@@ -228,7 +367,6 @@ function drawObjects(){
    ctx.arc(x-25,o.y+33,8,0,Math.PI*2);
    ctx.arc(x+25,o.y+33,8,0,Math.PI*2);
    ctx.fill();
-
   }else if(o.type===1){
    ctx.fillStyle="#f4d13c";
    ctx.fillRect(x-36,o.y-20,72,24);
@@ -237,7 +375,6 @@ function drawObjects(){
    ctx.fillStyle="#222";
    ctx.fillRect(x-32,o.y+4,8,15);
    ctx.fillRect(x+24,o.y+4,8,15);
-
   }else{
    ctx.fillStyle="#222";
    ctx.fillRect(x-36,o.y-45,72,13);
@@ -251,14 +388,16 @@ function drawObjects(){
  }
 
  for(let g of gold){
-  if(ballonImg.complete && ballonImg.naturalWidth>0){
+  if(ballonImg.complete&&ballonImg.naturalWidth>0){
    ctx.drawImage(ballonImg,X(g.lane)-18,g.y-18,36,36);
   }else{
    text("🏆",X(g.lane),g.y,27,"gold");
   }
  }
 
- for(let p of powerups)text("🧲",X(p.lane),p.y,30,"white");
+ for(let p of powerups){
+  text(p.type==="magnet"?"🧲":p.type==="shield"?"🛡️":"⚡",X(p.lane),p.y,30,"white");
+ }
 }
 
 function draw(){
@@ -267,6 +406,8 @@ function draw(){
  drawObjects();
  if(!welcome)drawMessi();
  drawPlayer();
+
+ if(playing)drawTimer();
 
  if(welcome){
   ctx.fillStyle="rgba(0,0,0,.82)";
@@ -284,7 +425,13 @@ function draw(){
 function finish(){
  if(!playing)return;
  playing=false;
- startBtn.style.display="block";
+ best=Math.max(best,score);
+ ranking.push({name:playerName,score:score});
+ ranking.sort((a,b)=>b.score-a.score);
+ ranking=ranking.slice(0,10);
+ saveData();
+
+ startBtn.style.display="inline-block";
  startBtn.innerText="العب مرة ثانية";
  draw();
 
@@ -293,16 +440,50 @@ function finish(){
  },50);
 }
 
+function activatePower(type){
+ if(type==="magnet")magnet=500;
+ if(type==="shield")shield=500;
+ if(type==="speed")speedBoost=500;
+}
+
+function collectCoins(amount){
+ coins+=doubleCoins>0?amount*2:amount;
+}
+
+function surviveCollision(obstacle){
+ if(hitCooldown>0)return true;
+
+ if(shield>0){
+  shield=0;
+  hitCooldown=60;
+  if(obstacle)obstacle.y=650;
+  return true;
+ }
+
+ if(extraLife>0){
+  extraLife=0;
+  hitCooldown=60;
+  if(obstacle)obstacle.y=650;
+  messiDistance=125;
+  return true;
+ }
+
+ return false;
+}
+
 function loop(time){
  if(!playing)return;
-
  let dt=Math.min((time-lastTime)/16.67||1,2);
  lastTime=time;
 
  frame+=dt;
- roadMove=(roadMove+speed*dt)%47;
+ elapsedTime+=dt/60;
 
- // توليد العوائق
+ let currentSpeed=speed;
+ if(slowTime>0)currentSpeed*=0.65;
+
+ roadMove=(roadMove+currentSpeed*dt)%47;
+
  if(frame>Math.max(48,78-speed*2)){
   let type=Math.random();
   obstacles.push({
@@ -313,77 +494,72 @@ function loop(time){
   frame=0;
  }
 
- if(Math.random()<.035*dt){
+ // ظهور العملات والكرات الذهبية بشكل أكثر
+ if(Math.random()<.065*dt){
   gold.push({lane:Math.floor(Math.random()*3),y:-20});
  }
 
- if(Math.random()<.0025*dt){
-  powerups.push({lane:Math.floor(Math.random()*3),y:-20});
+ powerTimer+=dt;
+ if(powerTimer>=900){
+  powerTimer=0;
+  let types=["magnet","shield","speed"];
+  powerups.push({
+   lane:Math.floor(Math.random()*3),
+   y:-20,
+   type:types[Math.floor(Math.random()*types.length)]
+  });
  }
 
- for(let o of obstacles)o.y+=speed*dt;
- for(let g of gold)g.y+=speed*dt;
- for(let p of powerups)p.y+=speed*dt;
+ for(let o of obstacles)o.y+=currentSpeed*dt;
+ for(let g of gold)g.y+=currentSpeed*dt;
+ for(let p of powerups)p.y+=currentSpeed*dt;
 
- // حركة ميسي باتجاه مسار رونالدو
  messiMoveTimer-=dt;
-
  if(messiMoveTimer<=0){
   messiTarget=lane;
   messiMoveTimer=22;
  }
 
- let targetX=X(messiTarget);
- messiX+=(targetX-messiX)*Math.min(1,0.035*dt);
-
- // ميسي يقترب تدريجياً
+ messiX+=(X(messiTarget)-messiX)*Math.min(1,0.035*dt);
  messiDistance=Math.max(0,messiDistance-0.018*dt);
 
- // الاصطدام الحقيقي فقط
  let playerX=X(lane);
  let playerY=470-jumping-25;
  let messiY=470+messiDistance-25;
 
- let dx=Math.abs(playerX-messiX);
- let dy=Math.abs(playerY-messiY);
+ if(hitCooldown>0)hitCooldown-=dt;
 
- if(dx<28 && dy<35 && sliding<=0){
-  finish();
-  return;
+ if(Math.abs(playerX-messiX)<28&&Math.abs(playerY-messiY)<35&&sliding<=0){
+  if(!surviveCollision()){
+   finish();return;
+  }
  }
 
- // العوائق
  for(let o of obstacles){
   if(o.lane!==lane)continue;
-
-  if(o.y>425 && o.y<520){
-   if(o.type===0 || o.type===1){
-    finish();
-    return;
-   }
-   if(o.type===2 && sliding<8){
-    finish();
-    return;
+  if(o.y>425&&o.y<520){
+   let hit=o.type===0||o.type===1||(o.type===2&&sliding<8);
+   if(hit){
+    if(!surviveCollision(o)){
+     finish();return;
+    }
    }
   }
  }
 
- // العملات
  gold=gold.filter(g=>{
-  if(magnet>0 && Math.abs(X(g.lane)-X(lane))<150 && g.y>300 && g.y<530){
-   coins++;
-   return false;
+  if(magnet>0&&Math.abs(X(g.lane)-X(lane))<150&&g.y>300&&g.y<530){
+   collectCoins(1);return false;
   }
-  if(g.lane===lane && g.y>425 && g.y<525){
-   coins++;
-   return false;
+  if(g.lane===lane&&g.y>425&&g.y<525){
+   collectCoins(1);return false;
   }
   return g.y<630;
  });
 
  powerups=powerups.filter(p=>{
-  if(p.lane===lane && p.y>425 && p.y<525){
-   magnet=500;
+  if(p.lane===lane&&p.y>425&&p.y<525){
+   activatePower(p.type);
    return false;
   }
   return p.y<630;
@@ -394,18 +570,27 @@ function loop(time){
  if(jumping>0)jumping=Math.max(0,jumping-dt*1.3);
  if(sliding>0)sliding=Math.max(0,sliding-dt);
  if(magnet>0)magnet-=dt;
+ if(shield>0)shield-=dt;
+ if(speedBoost>0)speedBoost-=dt;
+ if(doubleCoins>0)doubleCoins-=dt;
+ if(slowTime>0)slowTime-=dt;
 
- speed=Math.min(10,speed+.0008*dt);
- score+=Math.max(1,Math.floor(dt));
+ speed=Math.min(10,speed+.0008*dt+(speedBoost>0?.004*dt:0));
 
- info.innerText="النقاط: "+score+" | العملات: "+coins+
- (magnet>0?" | 🧲 مغناطيس":"");
+ scoreFraction+=dt;
+ if(scoreFraction>=1){
+  let add=Math.floor(scoreFraction);
+  score+=add;
+  scoreFraction-=add;
+ }
 
+ updateInfo();
+ saveData();
  draw();
  requestAnimationFrame(loop);
 }
 
-// التحكم بالسحب
+// التحكم الأصلي بالسحب
 let touchX=null,touchY=null;
 
 c.addEventListener("touchstart",e=>{
@@ -416,22 +601,16 @@ c.addEventListener("touchstart",e=>{
 
 c.addEventListener("touchend",e=>{
  if(touchX===null)return;
-
  let t=e.changedTouches[0];
  let dx=t.clientX-touchX;
  let dy=t.clientY-touchY;
 
- if(Math.abs(dx)>30 || Math.abs(dy)>30){
-  if(Math.abs(dx)>Math.abs(dy)){
-   move(dx>0?1:-1);
-  }else{
-   if(dy<0)jump();
-   else slide();
-  }
+ if(Math.abs(dx)>30||Math.abs(dy)>30){
+  if(Math.abs(dx)>Math.abs(dy))move(dx>0?1:-1);
+  else if(dy<0)jump();
+  else slide();
  }
-
- touchX=null;
- touchY=null;
+ touchX=null;touchY=null;
 },{passive:true});
 
 document.addEventListener("keydown",e=>{
@@ -441,6 +620,88 @@ document.addEventListener("keydown",e=>{
  if(e.key==="ArrowDown")slide();
 });
 
+// المتجر الجديد
+const shopData=[
+ {id:"magnet",name:"مغناطيس 🧲",price:50,desc:"يجذب العملات القريبة لمدة 500"},
+ {id:"shield",name:"درع الحماية 🛡️",price:60,desc:"يحميك من اصطدام واحد"},
+ {id:"speed",name:"سرعة إضافية ⚡",price:70,desc:"يزيد سرعتك لمدة 500"},
+ {id:"double",name:"مضاعفة العملات 💰",price:100,desc:"كل عملة تجمعها تصبح عملتين"},
+ {id:"slow",name:"إبطاء العوائق 🐌",price:90,desc:"يجعل العوائق أبطأ لمدة 500"},
+ {id:"life",name:"فرصة نجاة ❤️",price:150,desc:"تمنحك فرصة إضافية بعد الاصطدام"}
+];
+
+function openShop(){
+ if(playing)return;
+ closePanels();
+ $("shopPanel").style.display="flex";
+ renderShop();
+}
+
+function renderShop(){
+ $("shopCoins").innerText=coins;
+ $("shopItems").innerHTML="";
+ shopData.forEach(item=>{
+  let div=document.createElement("div");
+  div.className="item";
+  div.innerHTML=
+   "<b>"+item.name+"</b><br>"+
+   "<small>"+item.desc+"</small><br>"+
+   "<span class='gold'>"+item.price+" 🪙</span> "+
+   "<button>شراء</button> "+
+   "<small>المخزون: "+(inventory[item.id]||0)+"</small>";
+  div.querySelector("button").onclick=()=>buyItem(item.id);
+  $("shopItems").appendChild(div);
+ });
+}
+
+function buyItem(id){
+ let item=shopData.find(x=>x.id===id);
+ if(!item)return;
+ if(coins<item.price){
+  alert("عملاتك لا تكفي!");
+  return;
+ }
+ coins-=item.price;
+ inventory[id]=(inventory[id]||0)+1;
+ saveData();
+ renderShop();
+ updateInfo();
+}
+
+function showRanking(){
+ if(playing)return;
+ closePanels();
+ ranking=readJSON("rr_rank",[]);
+ ranking.sort((a,b)=>b.score-a.score);
+ $("rankPanel").style.display="flex";
+
+ if(!ranking.length){
+  $("rankList").innerHTML="<p>لا يوجد نتائج حتى الآن</p>";
+  return;
+ }
+
+ $("rankList").innerHTML=ranking.slice(0,10).map((r,i)=>
+  "<div class='item'>"+(i+1)+". "+escapeText(r.name)+
+  " <b class='gold'>"+r.score+" نقطة</b></div>"
+ ).join("");
+}
+
+function escapeText(s){
+ return String(s).replace(/[&<>"']/g,ch=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[ch]));
+}
+
+function showHelp(){
+ if(!playing){
+  closePanels();
+  $("helpPanel").style.display="flex";
+ }
+}
+
+// بداية التشغيل
+checkPlayerName();
+updateInfo();
 draw();
 </script>
 </body>
