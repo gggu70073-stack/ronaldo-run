@@ -1,65 +1,48 @@
+
 <!DOCTYPE html>
 <html lang="ar">
 <head>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>RONALDO RUN 2.0</title>
+<title>RONALDO RUN 3.1</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101820;color:white;text-align:center;font-family:Arial;overflow:hidden}
 h1{color:#ffd43b;margin:8px;font-size:25px}
 #info{font-size:17px;margin:7px}
-canvas{display:block;margin:auto;width:100%;max-width:420px;height:auto;border:2px solid white;background:#277c39}
-button{border:0;border-radius:12px;padding:13px 19px;font-size:22px;font-weight:bold;background:#ffd43b;color:#111;touch-action:manipulation}
-.controls{
- display:flex;
- justify-content:center;
- gap:9px;
- margin:5px 0 35px;
- transform:translateY(-20px);
-}
-#start{
- background:#16c76b;
- position:fixed;
- bottom:12px;
- left:50%;
- transform:translateX(-50%);
- z-index:100;
- width:180px;
-}
-body{
- padding-bottom:75px;
-}
-#hint{font-size:12px;color:#ccc;margin:5px}
+canvas{display:block;margin:auto;width:100%;max-width:420px;height:auto;border:2px solid white;background:#277c39;touch-action:none}
+#start{background:#16c76b;position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:100;width:190px;border:0;border-radius:12px;padding:14px;font-size:22px;font-weight:bold}
+#hint{font-size:13px;color:#ccc;margin:7px}
 </style>
-</>
+</head>
 <body>
 
-<h1>RONALDO RUN 2.0 ⚽</h1>
+<h1>RONALDO RUN 3.1 ⚽</h1>
 <div id="info">النقاط: 0 | العملات: 0</div>
 <canvas id="game" width="400" height="600"></canvas>
-
-<div class="controls">
-<button onclick="move(-1)">⬅️</button>
-<button onclick="jump()">⬆️ قفز</button>
-<button onclick="slide()">⬇️ انزلاق</button>
-<button onclick="move(1)">➡️</button>
-</div>
 <button id="start" onclick="startGame()">PLAY ▶</button>
-<div id="hint">اسحب يميناً ويساراً أو استخدم الأزرار</div>
+<div id="hint">اسحب يميناً ويساراً وللأعلى والأسفل للتحكم</div>
 
 <script>
 const c=document.getElementById("game");
 const ctx=c.getContext("2d");
 const info=document.getElementById("info");
-const ballonImg = new Image();
-ballonImg.src = "ballon_dor.png";
+const startBtn=document.getElementById("start");
+const ballonImg=new Image();
+ballonImg.src="ballon_dor.png";
+
 let lane=1,score=0,coins=0,speed=4;
 let obstacles=[],gold=[],powerups=[];
 let jumping=0,sliding=0;
 let playing=false,frame=0,roadMove=0;
-let magnet=0,lastTime=0;
+let magnet=0,lastTime=0,welcome=true;
+
+// ميسي
+let messiLane=1;
+let messiX=200;
+let messiDistance=125;
+let messiTarget=1;
+let messiMoveTimer=0;
 
 const X=n=>80+n*120;
 
@@ -70,7 +53,7 @@ function jump(){
  if(playing && jumping<=0 && sliding<=0)jumping=28;
 }
 function slide(){
- if(playing && jumping<=0)sliding=24;
+ if(playing && jumping<=0)sliding=25;
 }
 
 function startGame(){
@@ -78,9 +61,14 @@ function startGame(){
  obstacles=[];gold=[];powerups=[];
  jumping=0;sliding=0;magnet=0;
  frame=0;roadMove=0;lastTime=0;
- playing=true;
- document.getElementById("start").innerText="إعادة اللعب";
-  document.getElementById("start").style.display="none";
+ messiLane=1;
+ messiX=X(1);
+ messiDistance=125;
+ messiTarget=1;
+ messiMoveTimer=0;
+ playing=true;welcome=false;
+ startBtn.style.display="none";
+ info.innerText="النقاط: 0 | العملات: 0";
  requestAnimationFrame(loop);
 }
 
@@ -92,11 +80,10 @@ function text(t,x,y,size,color){
  ctx.textAlign="left";
 }
 
-function drawBackground(dt){
+function drawBackground(){
  ctx.fillStyle="#267d37";
  ctx.fillRect(0,0,400,600);
 
- // الجمهور
  for(let side of [0,1]){
   let x=side===0?10:390;
   for(let i=0;i<17;i++){
@@ -105,11 +92,8 @@ function drawBackground(dt){
   }
  }
 
- // الطريق
  ctx.fillStyle="#555";
  ctx.fillRect(35,0,330,600);
-
- // خطوط المسارات
  ctx.strokeStyle="white";
  ctx.lineWidth=3;
  ctx.setLineDash([25,22]);
@@ -125,60 +109,46 @@ function drawPlayer(){
  let x=X(lane);
  let y=470-jumping;
 
- // ظل
  ctx.fillStyle="rgba(0,0,0,.3)";
  ctx.beginPath();
  ctx.ellipse(x,520,sliding>0?28:19,7,0,0,Math.PI*2);
  ctx.fill();
 
  if(sliding>0){
-  // وضعية الانزلاق
   ctx.fillStyle="#eee";
-  ctx.fillRect(x-27,478,54,20);
+  ctx.fillRect(x-28,485,55,17);
   ctx.fillStyle="#e6ad80";
   ctx.beginPath();
-  ctx.arc(x+28,483,12,0,Math.PI*2);
+  ctx.arc(x+28,487,12,0,Math.PI*2);
   ctx.fill();
   return;
  }
 
- // الرأس
  ctx.fillStyle="#e8b58c";
  ctx.beginPath();
  ctx.arc(x,y-55,16,0,Math.PI*2);
  ctx.fill();
 
- // الشعر
  ctx.fillStyle="#30231d";
  ctx.beginPath();
  ctx.arc(x,y-62,16,Math.PI,Math.PI*2);
  ctx.fill();
 
- // القميص
  ctx.fillStyle="#f4f4f4";
  ctx.fillRect(x-17,y-38,34,48);
-  ctx.fillStyle="black";
-ctx.font="bold 9px Arial";
-ctx.textAlign="center";
-ctx.fillText("YASER",x,y-15);
-ctx.fillText("7",x,y+2);
-ctx.textAlign="left";
-// اسم اللاعب على القميص
-ctx.fillStyle="#111";
-ctx.font="bold 9px Arial";
-ctx.textAlign="center";
 
-  ctx.fillStyle="#111";
-ctx.font="bold 12px Arial";
-ctx.textAlign="center";
-ctx.fillText("7",x,y+5);
- // أكمام
+ ctx.fillStyle="#111";
+ ctx.font="bold 9px Arial";
+ ctx.textAlign="center";
+ ctx.fillText("YASER",x,y-15);
+ ctx.font="bold 12px Arial";
+ ctx.fillText("7",x,y+5);
+ ctx.textAlign="left";
+
+ ctx.fillStyle="#eee";
  ctx.fillRect(x-23,y-34,7,22);
  ctx.fillRect(x+16,y-34,7,22);
 
- 
-
- // الساقان المتحركتان
  let run=Math.sin(Date.now()/75)*7;
  ctx.strokeStyle="#eee";
  ctx.lineWidth=9;
@@ -189,7 +159,6 @@ ctx.fillText("7",x,y+5);
  ctx.lineTo(x+12-run,y+35);
  ctx.stroke();
 
- // الحذاء
  ctx.fillStyle="#171717";
  ctx.fillRect(x-22+run,y+32,17,8);
  ctx.fillRect(x+5-run,y+32,17,8);
@@ -197,11 +166,56 @@ ctx.fillText("7",x,y+5);
  if(magnet>0)text("🧲",x,y-90,25,"yellow");
 }
 
+// ميسي
+function drawMessi(){
+ let x=messiX;
+ let y=470+messiDistance;
+
+ ctx.fillStyle="rgba(0,0,0,.3)";
+ ctx.beginPath();
+ ctx.ellipse(x,y+8,20,7,0,0,Math.PI*2);
+ ctx.fill();
+
+ // الشعر
+ ctx.fillStyle="#65452c";
+ ctx.beginPath();
+ ctx.arc(x,y-48,16,0,Math.PI*2);
+ ctx.fill();
+
+ // الوجه
+ ctx.fillStyle="#e6ad80";
+ ctx.beginPath();
+ ctx.arc(x,y-48,12,0,Math.PI*2);
+ ctx.fill();
+
+ // اللحية
+ ctx.fillStyle="#493021";
+ ctx.fillRect(x-10,y-43,20,9);
+
+ // قميص الأرجنتين
+ ctx.fillStyle="#80d9f5";
+ ctx.fillRect(x-17,y-32,34,38);
+ ctx.fillStyle="white";
+ ctx.fillRect(x-6,y-32,12,38);
+
+ let run=Math.sin(Date.now()/65)*7;
+ ctx.strokeStyle="#eee";
+ ctx.lineWidth=8;
+ ctx.beginPath();
+ ctx.moveTo(x-8,y+5);
+ ctx.lineTo(x-12+run,y+25);
+ ctx.moveTo(x+8,y+5);
+ ctx.lineTo(x+12-run,y+25);
+ ctx.stroke();
+
+ text("MESSI",x,y-68,12,"white");
+}
+
 function drawObjects(){
  for(let o of obstacles){
   let x=X(o.lane);
+
   if(o.type===0){
-   // باص
    ctx.fillStyle="#d52c24";
    ctx.fillRect(x-39,o.y-40,78,72);
    ctx.fillStyle="#b9e8f5";
@@ -209,74 +223,100 @@ function drawObjects(){
    ctx.fillStyle="#222";
    ctx.fillRect(x-29,o.y+10,58,10);
    text("BUS",x,o.y+4,13,"white");
-  }else{
-   // حاجز
+   ctx.fillStyle="#111";
+   ctx.beginPath();
+   ctx.arc(x-25,o.y+33,8,0,Math.PI*2);
+   ctx.arc(x+25,o.y+33,8,0,Math.PI*2);
+   ctx.fill();
+
+  }else if(o.type===1){
    ctx.fillStyle="#f4d13c";
    ctx.fillRect(x-36,o.y-20,72,24);
    ctx.fillStyle="#e52d25";
-   for(let i=0;i<3;i++){
-    ctx.fillRect(x-29+i*25,o.y-20,12,24);
-   }
+   for(let i=0;i<3;i++)ctx.fillRect(x-29+i*25,o.y-20,12,24);
+   ctx.fillStyle="#222";
+   ctx.fillRect(x-32,o.y+4,8,15);
+   ctx.fillRect(x+24,o.y+4,8,15);
+
+  }else{
+   ctx.fillStyle="#222";
+   ctx.fillRect(x-36,o.y-45,72,13);
+   ctx.fillStyle="#e52d25";
+   ctx.fillRect(x-36,o.y-48,72,9);
+   ctx.fillStyle="#aaa";
+   ctx.fillRect(x-32,o.y-35,8,35);
+   ctx.fillRect(x+24,o.y-35,8,35);
+   text("SLIDE",x,o.y-53,11,"white");
   }
  }
 
  for(let g of gold){
-  if(ballonImg.complete && ballonImg.naturalWidth > 0){
-    ctx.drawImage(ballonImg, X(g.lane)-18, g.y-18, 36, 36);
-  } else {
-    text("🏆",X(g.lane),g.y,27,"gold");
+  if(ballonImg.complete && ballonImg.naturalWidth>0){
+   ctx.drawImage(ballonImg,X(g.lane)-18,g.y-18,36,36);
+  }else{
+   text("🏆",X(g.lane),g.y,27,"gold");
   }
  }
- }
- for(let p of powerups){
-  text("🧲",X(p.lane),p.y,30,"white");
- }
+
+ for(let p of powerups)text("🧲",X(p.lane),p.y,30,"white");
+}
 
 function draw(){
  ctx.clearRect(0,0,400,600);
- drawBackground(1);
+ drawBackground();
  drawObjects();
+ if(!welcome)drawMessi();
  drawPlayer();
 
- if(!playing && score===0){
-  ctx.fillStyle="rgba(0,0,0,.35)";
+ if(welcome){
+  ctx.fillStyle="rgba(0,0,0,.82)";
   ctx.fillRect(0,0,400,600);
-  text("RONALDO RUN",200,240,32,"#ffd43b");
-  text("اضغط PLAY للبدء",200,290,23,"white");
+  text("RONALDO RUN",200,190,34,"#ffd43b");
+  text("WELCOME!",200,245,29,"white");
+  ctx.fillStyle="#ffd43b";
+  ctx.fillRect(105,275,190,3);
+  text("تم تطوير اللعبة بواسطة",200,325,19,"white");
+  text("ياسر الفاعوري",200,370,34,"#ffd43b");
+  text("استمتع باللعب ⚽",200,425,20,"white");
  }
 }
 
 function finish(){
-  document.getElementById("start").style.display="inline-block";
+ if(!playing)return;
  playing=false;
- document.getElementById("start").innerText="العب مرة ثانية";
+ startBtn.style.display="block";
+ startBtn.innerText="العب مرة ثانية";
  draw();
- setTimeout(()=>alert("انتهت اللعبة!\nالنقاط: "+score+"\nالعملات: "+coins),50);
+
+ setTimeout(()=>{
+  alert("ميسي اصطدم بك! 😂\nانتهت اللعبة!\nالنقاط: "+score+"\nالعملات: "+coins);
+ },50);
 }
 
 function loop(time){
  if(!playing)return;
+
  let dt=Math.min((time-lastTime)/16.67||1,2);
  lastTime=time;
+
  frame+=dt;
  roadMove=(roadMove+speed*dt)%47;
 
- // إنشاء العوائق
- if(frame>Math.max(35,76-speed*3)){
+ // توليد العوائق
+ if(frame>Math.max(48,78-speed*2)){
+  let type=Math.random();
   obstacles.push({
    lane:Math.floor(Math.random()*3),
-   y:-45,
-   type:Math.random()<.55?0:1
+   y:-55,
+   type:type<.35?0:type<.68?1:2
   });
   frame=0;
  }
 
- // العملات
  if(Math.random()<.035*dt){
   gold.push({lane:Math.floor(Math.random()*3),y:-20});
  }
 
- // المغناطيس
  if(Math.random()<.0025*dt){
   powerups.push({lane:Math.floor(Math.random()*3),y:-20});
  }
@@ -285,22 +325,58 @@ function loop(time){
  for(let g of gold)g.y+=speed*dt;
  for(let p of powerups)p.y+=speed*dt;
 
- // الاصطدام
+ // حركة ميسي باتجاه مسار رونالدو
+ messiMoveTimer-=dt;
+
+ if(messiMoveTimer<=0){
+  messiTarget=lane;
+  messiMoveTimer=22;
+ }
+
+ let targetX=X(messiTarget);
+ messiX+=(targetX-messiX)*Math.min(1,0.035*dt);
+
+ // ميسي يقترب تدريجياً
+ messiDistance=Math.max(0,messiDistance-0.018*dt);
+
+ // الاصطدام الحقيقي فقط
+ let playerX=X(lane);
+ let playerY=470-jumping-25;
+ let messiY=470+messiDistance-25;
+
+ let dx=Math.abs(playerX-messiX);
+ let dy=Math.abs(playerY-messiY);
+
+ if(dx<28 && dy<35 && sliding<=0){
+  finish();
+  return;
+ }
+
+ // العوائق
  for(let o of obstacles){
-  if(o.lane===lane && o.y>430 && o.y<520 &&
-    jumping<10 && sliding<10){
-   finish();
-   return;
+  if(o.lane!==lane)continue;
+
+  if(o.y>425 && o.y<520){
+   if(o.type===0 || o.type===1){
+    finish();
+    return;
+   }
+   if(o.type===2 && sliding<8){
+    finish();
+    return;
+   }
   }
  }
 
- // العملات والمغناطيس
+ // العملات
  gold=gold.filter(g=>{
-  if(magnet>0 && Math.abs(X(g.lane)-X(lane))<150 && g.y>300){
-   coins++;return false;
+  if(magnet>0 && Math.abs(X(g.lane)-X(lane))<150 && g.y>300 && g.y<530){
+   coins++;
+   return false;
   }
   if(g.lane===lane && g.y>425 && g.y<525){
-   coins++;return false;
+   coins++;
+   return false;
   }
   return g.y<630;
  });
@@ -329,25 +405,41 @@ function loop(time){
  requestAnimationFrame(loop);
 }
 
-// لوحة المفاتيح
+// التحكم بالسحب
+let touchX=null,touchY=null;
+
+c.addEventListener("touchstart",e=>{
+ let t=e.changedTouches[0];
+ touchX=t.clientX;
+ touchY=t.clientY;
+},{passive:true});
+
+c.addEventListener("touchend",e=>{
+ if(touchX===null)return;
+
+ let t=e.changedTouches[0];
+ let dx=t.clientX-touchX;
+ let dy=t.clientY-touchY;
+
+ if(Math.abs(dx)>30 || Math.abs(dy)>30){
+  if(Math.abs(dx)>Math.abs(dy)){
+   move(dx>0?1:-1);
+  }else{
+   if(dy<0)jump();
+   else slide();
+  }
+ }
+
+ touchX=null;
+ touchY=null;
+},{passive:true});
+
 document.addEventListener("keydown",e=>{
  if(e.key==="ArrowLeft")move(-1);
  if(e.key==="ArrowRight")move(1);
  if(e.key==="ArrowUp"||e.key===" ")jump();
  if(e.key==="ArrowDown")slide();
 });
-
-// السحب على الشاشة
-let touchX=null;
-c.addEventListener("touchstart",e=>{
- touchX=e.touches[0].clientX;
-},{passive:true});
-c.addEventListener("touchend",e=>{
- if(touchX===null)return;
- let dx=e.changedTouches[0].clientX-touchX;
- if(Math.abs(dx)>35)move(dx>0?1:-1);
- touchX=null;
-},{passive:true});
 
 draw();
 </script>
