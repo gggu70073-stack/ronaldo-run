@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>RONALDO RUN 5.0</title>
+<title>RONALDO RUN 5.1</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101820;color:white;text-align:center;font-family:Arial;overflow:hidden}
@@ -29,7 +29,7 @@ button{border:0;border-radius:10px;padding:10px 14px;font-size:16px;font-weight:
 </head>
 <body>
 
-<h1>RONALDO RUN 5.0 ⚽</h1>
+<h1>RONALDO RUN 5.1 ⚽</h1>
 <div id="info">النقاط: 0 | العملات: 0</div>
 <canvas id="game" width="400" height="600"></canvas>
 
@@ -91,6 +91,11 @@ const ctx=c.getContext("2d");
 const info=document.getElementById("info");
 const startBtn=document.getElementById("start");
 const $=id=>document.getElementById(id);
+
+// صوت الخسارة
+const loseSound=new Audio("lose.mp3");
+loseSound.preload="auto";
+loseSound.volume=1;
 
 const ballonImg=new Image();
 ballonImg.src="ballon_dor.png";
@@ -424,6 +429,14 @@ function draw(){
 
 function finish(){
  if(!playing)return;
+
+ // تشغيل صوت الخسارة
+ loseSound.pause();
+ loseSound.currentTime=0;
+ loseSound.play().catch(error=>{
+  console.log("تعذر تشغيل صوت الخسارة:",error);
+ });
+
  playing=false;
  best=Math.max(best,score);
  ranking.push({name:playerName,score:score});
@@ -436,7 +449,7 @@ function finish(){
  draw();
 
  setTimeout(()=>{
-  alert("ميسي اصطدم بك! 😂\nانتهت اللعبة!\nالنقاط: "+score+"\nالعملات: "+coins);
+  alert("هههه ابلع! 😂\nانتهت اللعبة!\nالنقاط: "+score+"\nالعملات: "+coins);
  },50);
 }
 
@@ -494,7 +507,6 @@ function loop(time){
   frame=0;
  }
 
- // ظهور العملات والكرات الذهبية بشكل أكثر
  if(Math.random()<.065*dt){
   gold.push({lane:Math.floor(Math.random()*3),y:-20});
  }
@@ -620,7 +632,7 @@ document.addEventListener("keydown",e=>{
  if(e.key==="ArrowDown")slide();
 });
 
-// المتجر الجديد
+// المتجر
 const shopData=[
  {id:"magnet",name:"مغناطيس 🧲",price:50,desc:"يجذب العملات القريبة لمدة 500"},
  {id:"shield",name:"درع الحماية 🛡️",price:60,desc:"يحميك من اصطدام واحد"},
