@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>RONALDO RUN 2.0</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101820;color:white;text-align:center;font-family:Arial;overflow:hidden}
+h1{color:#ffd43b;margin:8px;font-size:25px}
+#info{font-size:17px;margin:7px}
+canvas{display:block;margin:auto;width:100%;max-width:420px;height:auto;border:2px solid white;background:#277c39}
+button{border:0;border-radius:12px;padding:13px 19px;font-size:22px;font-weight:bold;background:#ffd43b;color:#111;touch-action:manipulation}
+.controls{
+ display:flex;
+ justify-content:center;
+ gap:9px;
+ margin:5px 0 35px;
+ transform:translateY(-20px);
+}
+#start{
+ background:#16c76b;
+ position:fixed;
+ bottom:12px;
+ left:50%;
+ transform:translateX(-50%);
+ z-index:100;
+ width:180px;
+}
+body{
+ padding-bottom:75px;
+}
+#hint{font-size:12px;color:#ccc;margin:5px}
+</style>
+</>
+<body>
+
+<h1>RONALDO RUN 2.0 ⚽</h1>
+<div id="info">النقاط: 0 | العملات: 0</div>
+<canvas id="game" width="400" height="600"></canvas>
+
+<div class="controls">
+<button onclick="move(-1)">⬅️</button>
+<button onclick="jump()">⬆️ قفز</button>
+<button onclick="slide()">⬇️ انزلاق</button>
+<button onclick="move(1)">➡️</button>
+</div>
+<button id="start" onclick="startGame()">PLAY ▶</button>
+<div id="hint">اسحب يميناً ويساراً أو استخدم الأزرار</div>
+
+<script>
+const c=document.getElementById("game");
+const ctx=c.getContext("2d");
+const info=document.getElementById("info");
+const ballonImg = new Image();
+ballonImg.src = "ballon_dor.png";
+let lane=1,score=0,coins=0,speed=4;
+let obstacles=[],gold=[],powerups=[];
+let jumping=0,sliding=0;
+let playing=false,frame=0,roadMove=0;
+let magnet=0,lastTime=0;
+
+const X=n=>80+n*120;
+
+function move(n){
+ if(playing)lane=Math.max(0,Math.min(2,lane+n));
+}
+function jump(){
+ if(playing && jumping<=0 && sliding<=0)jumping=28;
+}
+function slide(){
+ if(playing && jumping<=0)sliding=24;
+}
+
+function startGame(){
+ lane=1;score=0;coins=0;speed=4;
+ obstacles=[];gold=[];powerups=[];
+ jumping=0;sliding=0;magnet=0;
+ frame=0;roadMove=0;lastTime=0;
+ playing=true;
+ document.getElementById("start").innerText="إعادة اللعب";
+  document.getElementById("start").style.display="none";
+ requestAnimationFrame(loop);
+}
+
+function text(t,x,y,size,color){
+ ctx.fillStyle=color;
+ ctx.font="bold "+size+"px Arial";
+ ctx.textAlign="center";
+ ctx.fillText(t,x,y);
+ ctx.textAlign="left";
+}
+
+function drawBackground(dt){
+ ctx.fillStyle="#267d37";
+ ctx.fillRect(0,0,400,600);
+
+ // الجمهور
+ for(let side of [0,1]){
+  let x=side===0?10:390;
+  for(let i=0;i<17;i++){
+   let y=(i*39+roadMove*2)%620;
+   text("👥",x,y,22,"white");
+  }
+ }
+
+ // الطريق
+ ctx.fillStyle="#555";
+ ctx.fillRect(35,0,330,600);
+
+ // خطوط المسارات
+ ctx.strokeStyle="white";
+ ctx.lineWidth=3;
+ ctx.setLineDash([25,22]);
+ ctx.lineDashOffset=-roadMove;
+ ctx.beginPath();
+ ctx.moveTo(145,0);ctx.lineTo(145,600);
+ ctx.moveTo(255,0);ctx.lineTo(255,600);
+ ctx.stroke();
+ ctx.setLineDash([]);
+}
+
+function drawPlayer(){
+ let x=X(lane);
+ let y=470-jumping;
+
+ // ظل
+ ctx.fillStyle="rgba(0,0,0,.3)";
+ ctx.beginPath();
+ ctx.ellipse(x,520,sliding>0?28:19,7,0,0,Math.PI*2);
+ ctx.fill();
+
+ if(sliding>0){
+  // وضعية الانزلاق
+  ctx.fillStyle="#eee";
+  ctx.fillRect(x-27,478,54,20);
+  ctx.fillStyle="#e6ad80";
+  ctx.beginPath();
+  ctx.arc(x+28,483,12,0,Math.PI*2);
+  ctx.fill();
+  return;
+ }
+
+ // الرأس
+ ctx.fillStyle="#e8b58c";
+ ctx.beginPath();
+ ctx.arc(x,y-55,16,0,Math.PI*2);
+ ctx.fill();
+
+ // الشعر
+ ctx.fillStyle="#30231d";
+ ctx.beginPath();
+ ctx.arc(x,y-62,16,Math.PI,Math.PI*2);
+ ctx.fill();
+
+ // القميص
+ ctx.fillStyle="#f4f4f4";
+ ctx.fillRect(x-17,y-38,34,48);
+  ctx.fillStyle="black";
+ctx.font="bold 9px Arial";
+ctx.textAlign="center";
+ctx.fillText("YASER",x,y-15);
+ctx.fillText("7",x,y+2);
+ctx.textAlign="left";
+// اسم اللاعب على القميص
+ctx.fillStyle="#111";
+ctx.font="bold 9px Arial";
+ctx.textAlign="center";
+
+  ctx.fillStyle="#111";
+ctx.font="bold 12px Arial";
+ctx.textAlign="center";
+ctx.fillText("7",x,y+5);
+ // أكمام
+ ctx.fillRect(x-23,y-34,7,22);
+ ctx.fillRect(x+16,y-34,7,22);
+
+ 
+
+ // الساقان المتحركتان
+ let run=Math.sin(Date.now()/75)*7;
+ ctx.strokeStyle="#eee";
+ ctx.lineWidth=9;
+ ctx.beginPath();
+ ctx.moveTo(x-8,y+10);
+ ctx.lineTo(x-12+run,y+35);
+ ctx.moveTo(x+8,y+10);
+ ctx.lineTo(x+12-run,y+35);
+ ctx.stroke();
+
+ // الحذاء
+ ctx.fillStyle="#171717";
+ ctx.fillRect(x-22+run,y+32,17,8);
+ ctx.fillRect(x+5-run,y+32,17,8);
+
+ if(magnet>0)text("🧲",x,y-90,25,"yellow");
+}
+
+function drawObjects(){
+ for(let o of obstacles){
+  let x=X(o.lane);
+  if(o.type===0){
+   // باص
+   ctx.fillStyle="#d52c24";
+   ctx.fillRect(x-39,o.y-40,78,72);
+   ctx.fillStyle="#b9e8f5";
+   ctx.fillRect(x-29,o.y-30,58,23);
+   ctx.fillStyle="#222";
+   ctx.fillRect(x-29,o.y+10,58,10);
+   text("BUS",x,o.y+4,13,"white");
+  }else{
+   // حاجز
+   ctx.fillStyle="#f4d13c";
+   ctx.fillRect(x-36,o.y-20,72,24);
+   ctx.fillStyle="#e52d25";
+   for(let i=0;i<3;i++){
+    ctx.fillRect(x-29+i*25,o.y-20,12,24);
+   }
+  }
+ }
+
+ for(let g of gold){
+  if(ballonImg.complete && ballonImg.naturalWidth > 0){
+    ctx.drawImage(ballonImg, X(g.lane)-18, g.y-18, 36, 36);
+  } else {
+    text("🏆",X(g.lane),g.y,27,"gold");
+  }
+ }
+ }
+ for(let p of powerups){
+  text("🧲",X(p.lane),p.y,30,"white");
+ }
+
+function draw(){
+ ctx.clearRect(0,0,400,600);
+ drawBackground(1);
+ drawObjects();
+ drawPlayer();
+
+ if(!playing && score===0){
+  ctx.fillStyle="rgba(0,0,0,.35)";
+  ctx.fillRect(0,0,400,600);
+  text("RONALDO RUN",200,240,32,"#ffd43b");
+  text("اضغط PLAY للبدء",200,290,23,"white");
+ }
+}
+
+function finish(){
+  document.getElementById("start").style.display="inline-block";
+ playing=false;
+ document.getElementById("start").innerText="العب مرة ثانية";
+ draw();
+ setTimeout(()=>alert("انتهت اللعبة!\nالنقاط: "+score+"\nالعملات: "+coins),50);
+}
+
+function loop(time){
+ if(!playing)return;
+ let dt=Math.min((time-lastTime)/16.67||1,2);
+ lastTime=time;
+ frame+=dt;
+ roadMove=(roadMove+speed*dt)%47;
+
+ // إنشاء العوائق
+ if(frame>Math.max(35,76-speed*3)){
+  obstacles.push({
+   lane:Math.floor(Math.random()*3),
+   y:-45,
+   type:Math.random()<.55?0:1
+  });
+  frame=0;
+ }
+
+ // العملات
+ if(Math.random()<.035*dt){
+  gold.push({lane:Math.floor(Math.random()*3),y:-20});
+ }
+
+ // المغناطيس
+ if(Math.random()<.0025*dt){
+  powerups.push({lane:Math.floor(Math.random()*3),y:-20});
+ }
+
+ for(let o of obstacles)o.y+=speed*dt;
+ for(let g of gold)g.y+=speed*dt;
+ for(let p of powerups)p.y+=speed*dt;
+
+ // الاصطدام
+ for(let o of obstacles){
+  if(o.lane===lane && o.y>430 && o.y<520 &&
+    jumping<10 && sliding<10){
+   finish();
+   return;
+  }
+ }
+
+ // العملات والمغناطيس
+ gold=gold.filter(g=>{
+  if(magnet>0 && Math.abs(X(g.lane)-X(lane))<150 && g.y>300){
+   coins++;return false;
+  }
+  if(g.lane===lane && g.y>425 && g.y<525){
+   coins++;return false;
+  }
+  return g.y<630;
+ });
+
+ powerups=powerups.filter(p=>{
+  if(p.lane===lane && p.y>425 && p.y<525){
+   magnet=500;
+   return false;
+  }
+  return p.y<630;
+ });
+
+ obstacles=obstacles.filter(o=>o.y<650);
+
+ if(jumping>0)jumping=Math.max(0,jumping-dt*1.3);
+ if(sliding>0)sliding=Math.max(0,sliding-dt);
+ if(magnet>0)magnet-=dt;
+
+ speed=Math.min(10,speed+.0008*dt);
+ score+=Math.max(1,Math.floor(dt));
+
+ info.innerText="النقاط: "+score+" | العملات: "+coins+
+ (magnet>0?" | 🧲 مغناطيس":"");
+
+ draw();
+ requestAnimationFrame(loop);
+}
+
+// لوحة المفاتيح
+document.addEventListener("keydown",e=>{
+ if(e.key==="ArrowLeft")move(-1);
+ if(e.key==="ArrowRight")move(1);
+ if(e.key==="ArrowUp"||e.key===" ")jump();
+ if(e.key==="ArrowDown")slide();
+});
+
+// السحب على الشاشة
+let touchX=null;
+c.addEventListener("touchstart",e=>{
+ touchX=e.touches[0].clientX;
+},{passive:true});
+c.addEventListener("touchend",e=>{
+ if(touchX===null)return;
+ let dx=e.changedTouches[0].clientX-touchX;
+ if(Math.abs(dx)>35)move(dx>0?1:-1);
+ touchX=null;
+},{passive:true});
+
+draw();
+</script>
+</body>
+</html>
