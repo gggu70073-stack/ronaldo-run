@@ -220,6 +220,125 @@ function backGame(){show(null);paused=false;last=0;if(running){music.play().catc
 function backHome(){running=false;paused=false;music.pause();freedom.pause();freedom.currentTime=0;["hud","flag","helpBtn","powerButton","pauseBtn","crateHint"].forEach(id=>document.getElementById(id).classList.add("hidden"));document.getElementById("powerControls").classList.add("hidden");show("start");updateHome()}
 document.addEventListener("visibilitychange",()=>{if(document.hidden){music.pause();if(running&&!paused){paused=true;show("pauseScreen")}}else if(running&&!paused)music.play().catch(()=>{})});
 renderShop();updateHome();drawRoad();
+ 
+/* ===== SYRIA RUN 19.0 UPGRADE ===== */
+
+document.title = "SYRIA RUN 19.0";
+
+document.querySelector("#start h1").textContent =
+"🇸🇾 SYRIA RUN 19.0";
+
+// المكافأة اليومية
+const dailyButton = document.createElement("button");
+dailyButton.textContent = "🎁 المكافأة اليومية";
+document.getElementById("start").insertBefore(
+  dailyButton,
+  document.getElementById("start").querySelector("button")
+);
+
+dailyButton.onclick = function(){
+  const today = todayKey();
+  const claimed = localStorage.getItem("syriaDailyReward");
+
+  if(claimed === today){
+    toast("🎁 استلمت مكافأتك اليومية بالفعل!");
+    return;
+  }
+
+  const reward = 50 + Math.floor(Math.random()*51);
+  wallet += reward;
+
+  localStorage.setItem("syriaDailyReward",today);
+  save();
+  updateHome();
+
+  toast("🎉 حصلت على "+reward+" عملة مجانية!");
+};
+
+// القفز والانزلاق
+let slideTime19 = 0;
+
+const oldDrawPlayer19 = drawPlayer;
+
+drawPlayer = function(){
+  oldDrawPlayer19();
+
+  if(slideTime19 > 0){
+    slideTime19--;
+
+    ctx.save();
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = "#ffd43b";
+    ctx.font = "bold 25px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("⬇️ انزلاق!",player.x,625);
+    ctx.restore();
+  }
+};
+
+// القفز بالسحب للأعلى
+function jump19(){
+  if(!running || paused) return;
+  jumpTime = Math.max(jumpTime,85);
+  slideTime19 = 0;
+  toast("🚀 قفزة!");
+}
+
+// الانزلاق بالسحب للأسفل
+function slide19(){
+  if(!running || paused) return;
+  slideTime19 = 35;
+  ghostTime = Math.max(ghostTime,35);
+  jumpTime = 0;
+  toast("⬇️ انزلاق!");
+}
+
+// التحكم باللمس
+canvas.addEventListener("touchend",function(e){
+  if(!running || paused) return;
+
+  const dx = e.changedTouches[0].clientX-sx;
+  const dy = e.changedTouches[0].clientY-sy;
+
+  if(Math.abs(dy)>35 && Math.abs(dy)>Math.abs(dx)){
+    if(dy < 0) jump19();
+    else slide19();
+  }
+},{passive:true});
+
+// التحكم بلوحة المفاتيح
+document.addEventListener("keydown",function(e){
+  if(e.key==="ArrowUp" || e.key==="w"){
+    jump19();
+  }
+
+  if(e.key==="ArrowDown" || e.key==="s"){
+    slide19();
+  }
+});
+
+// تحديث تعليمات المساعدة
+const help = document.getElementById("helpScreen");
+const helpParagraphs = help.querySelectorAll("p");
+
+helpParagraphs[0].textContent =
+"اسحب يميناً أو يساراً لتغيير المسار.";
+
+const newHelp = document.createElement("p");
+newHelp.textContent =
+"اسحب للأعلى للقفز وللأسفل للانزلاق.";
+
+help.insertBefore(newHelp,help.querySelector("button"));
+
+// تصفير الانزلاق عند بدء جولة جديدة
+const oldStartGame19 = startGame;
+
+startGame = function(){
+  slideTime19 = 0;
+  oldStartGame19();
+};
+
+console.log("SYRIA RUN 19.0 READY");
 </script>
 </body>
 </html>
