@@ -338,7 +338,90 @@ startGame = function(){
   oldStartGame19();
 };
 
-console.log("SYRIA RUN 19.0 READY");
+console.log
+/* ===== SYRIA RUN 20.0 - REALISTIC PLAYER ===== */
+
+document.title = "SYRIA RUN 20.0";
+
+const realisticPlayer = new Image();
+realisticPlayer.src = "syria_player.png";
+
+function drawPlayer() {
+    let jumpOffset = jumpTime > 0 ? 55 : 0;
+    let slideOffset = slideTime19 > 0 ? 35 : 0;
+
+    ctx.save();
+
+    // ظل اللاعب
+    ctx.fillStyle = "#0007";
+    ctx.beginPath();
+    ctx.ellipse(
+        player.x,
+        790,
+        36,
+        11,
+        0, 0, Math.PI * 2
+    );
+    ctx.fill();
+
+    // اللاعب الواقعي
+    if (realisticPlayer.complete &&
+        realisticPlayer.naturalWidth > 0) {
+
+        let width = slideOffset > 0 ? 145 : 116;
+        let height = slideOffset > 0 ? 160 : 243;
+
+        ctx.drawImage(
+            realisticPlayer,
+            player.x - width / 2,
+            550 - jumpOffset + slideOffset,
+            width,
+            height
+        );
+    } else {
+        ctx.fillStyle = "#ffd43b";
+        ctx.font = "20px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("تحميل اللاعب...", player.x, 680);
+    }
+
+    // الدرع
+    if (shield > 0 || electricTime > 0 || goldShield > 0) {
+        ctx.strokeStyle =
+            goldShield > 0 ? "#ffd43b" : "#36cfff";
+
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.arc(
+            player.x,
+            715 - jumpOffset,
+            65,
+            0,
+            Math.PI * 2
+        );
+        ctx.stroke();
+    }
+
+    // تأثير القفز
+    if (jumpTime > 0) {
+        ctx.font = "27px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("🚀", player.x, 520 - jumpOffset);
+    }
+
+    // تأثير الانزلاق
+    if (slideTime19 > 0) {
+        ctx.font = "22px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("💨", player.x, 690);
+    }
+
+    ctx.restore();
+}
+
+document.title = "SYRIA RUN 20.0";
+
+console.log("SYRIA RUN 20.0 READY");
 </script>
 </body>
 </html>
