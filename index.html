@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>SYRIA RUN 14.0</title>
+<title>SYRIA RUN 15.0</title>
 <style>
 *{box-sizing:border-box;touch-action:manipulation}
 body{margin:0;background:#101820;color:white;font-family:Arial;overflow:hidden;text-align:center}
@@ -24,7 +25,16 @@ input{text-align:center;width:85%;max-width:300px}
 .welcome{background:linear-gradient(145deg,#173d2c,#101820);border:2px solid #d5aa36;border-radius:22px;padding:14px 18px;width:90%;max-width:340px}
 .welcome h2{color:#ffd43b}
 .developer-name{color:#ffd43b;font-size:22px}
-.shopItem{background:#183c30;border:1px solid #d5aa36;border-radius:14px;padding:7px;width:95%;max-width:340px;margin:3px}
+.shopItem,.characterItem{background:#183c30;border:1px solid #d5aa36;border-radius:14px;padding:9px;width:95%;max-width:340px;margin:5px}
+.shopItem p,.characterItem p{margin:4px;font-size:12px;color:#ddd}
+.characterItem{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.characterIcon{font-size:35px;min-width:48px}
+.characterInfo{flex:1;text-align:right}
+.characterInfo b{color:#ffd43b}
+.characterItem button{font-size:12px;padding:9px}
+.sectionTitle{color:#ffd43b;margin:15px 0 5px}
+#shop{justify-content:flex-start;padding-top:20px}
+#shopItems{width:100%;display:flex;flex-direction:column;align-items:center}
 </style>
 </head>
 <body>
@@ -58,7 +68,7 @@ input{text-align:center;width:85%;max-width:300px}
 <button id="helpBtn" class="hidden" onclick="showHelp()">مساعدة</button>
 
 <div id="start" class="screen">
-<h1>🇸🇾 SYRIA RUN 14.0</h1>
+<h1>🇸🇾 SYRIA RUN 15.0</h1>
 <div class="welcome">
 <div style="font-size:42px">🇸🇾</div>
 <h2>أهلاً بالأحرار</h2>
@@ -69,6 +79,8 @@ input{text-align:center;width:85%;max-width:300px}
 <div class="developer-name">ياسر الفاعوري</div>
 <p>صنع بكل فخر ❤️</p>
 </div>
+<p>🪙 رصيدك: <b id="homeCoins">0</b></p>
+<p>👤 شخصيتك: <b id="homeCharacter">سوري</b></p>
 <input id="playerName" maxlength="15" placeholder="اكتب اسم اللاعب">
 <button onclick="startGame()">ابدأ اللعب ▶</button>
 <button onclick="showShop()">🛒 المتجر</button>
@@ -78,7 +90,13 @@ input{text-align:center;width:85%;max-width:300px}
 <div id="shop" class="screen hidden">
 <h1>🛒 المتجر السوري</h1>
 <p>رصيدك: 🪙 <b id="shopCoins">0</b></p>
+
+<h3 class="sectionTitle">👤 متجر الشخصيات</h3>
+<div id="characterItems"></div>
+
+<h3 class="sectionTitle">⚡ متجر القوى</h3>
 <div id="shopItems"></div>
+
 <button onclick="backHome()">رجوع</button>
 </div>
 
@@ -93,7 +111,7 @@ input{text-align:center;width:85%;max-width:300px}
 <p>اسحب يميناً أو يساراً لتغيير المسار.</p>
 <p>اجمع العملات وتجنب العوائق.</p>
 <p>اشترِ القوى واستخدمها أثناء اللعب.</p>
-<p>بشار الأسد يلاحقك خلفك بفارق 0.3 ثانية.</p>
+<p>المطارد خلفك للزينة فقط.</p>
 <button onclick="backGame()">رجوع للعبة</button>
 </div>
 
@@ -130,6 +148,27 @@ life:0,ghost:0,magnetPlus:0,jump:0,
 electric:0,goldShield:0
 };
 
+/* الشخصيات الجديدة */
+const characters=[
+{id:"normal",name:"السوري",icon:"🇸🇾",price:0,shirt:"#16803a",pants:"#111",skin:"#d9a078",hat:"#222"},
+{id:"gold",name:"الذهبي",icon:"👑",price:100,shirt:"#e2ad20",pants:"#292929",skin:"#d9a078",hat:"#ffd43b"},
+{id:"blue",name:"البطل الأزرق",icon:"🔵",price:150,shirt:"#1676d2",pants:"#102b55",skin:"#d9a078",hat:"#123"},
+{id:"red",name:"المحارب الأحمر",icon:"🔴",price:200,shirt:"#c52c2c",pants:"#222",skin:"#c58b68",hat:"#771111"},
+{id:"black",name:"الأسطورة السوداء",icon:"🖤",price:300,shirt:"#222",pants:"#080808",skin:"#b87950",hat:"#050505"}
+];
+
+let unlocked=readJSON("syriaCharacters",["normal"]);
+let selectedCharacter=localStorage.getItem("syriaSelected")||"normal";
+
+if(!unlocked.includes("normal"))unlocked.push("normal");
+if(!characters.some(c=>c.id===selectedCharacter)||!unlocked.includes(selectedCharacter)){
+ selectedCharacter="normal";
+}
+
+function getCharacter(){
+ return characters.find(c=>c.id===selectedCharacter)||characters[0];
+}
+
 const shopData=[
 ["magnet","🧲 مغناطيس",25,"يجذب العملات لمدة 6 ثوانٍ"],
 ["shield","🛡️ درع سوريا",20,"يحميك من اصطدام واحد"],
@@ -162,14 +201,11 @@ let magnet=0,shield=0,goldShield=0,speedBoost=0;
 let doubleCoins=0,freezeTime=0,ghostTime=0;
 let magnetPlusTime=0,jumpTime=0,electricTime=0;
 
-/* تعديل المطارد فقط */
-let chaserX=300;
-let playerHistory=[];
-const chaserDelay=300;
-
 function save(){
  localStorage.setItem("syriaWallet",wallet);
  localStorage.setItem("syriaItems",JSON.stringify(inventory));
+ localStorage.setItem("syriaCharacters",JSON.stringify(unlocked));
+ localStorage.setItem("syriaSelected",selectedCharacter);
 }
 
 function show(id){
@@ -186,50 +222,73 @@ function togglePowers(){
 
 function laneX(l){return 140+l*160}
 
-function startGame(){
- playerName=document.getElementById("playerName").value.trim()||"لاعب";
-
- music.pause();
- freedom.pause();
- freedom.currentTime=0;
- music.currentTime=0;
- music.play().catch(()=>{});
-
- show(null);
-
- ["hud","flag","helpBtn","powerButton"].forEach(id=>{
-  document.getElementById(id).classList.remove("hidden");
- });
- document.getElementById("powerControls").classList.add("hidden");
- document.getElementById("powerButton").textContent="⚡ القوى ▼";
-
- obstacles=[];
- money=[];
- score=runCoins=seconds=frame=roadMove=0;
-
- magnet=shield=goldShield=speedBoost=doubleCoins=freezeTime=0;
- ghostTime=magnetPlusTime=jumpTime=electricTime=0;
-
- player.lane=1;
- player.x=300;
-
- /* بدء سجل حركة اللاعب للمطارد */
- chaserX=300;
- playerHistory=[{time:performance.now()-chaserDelay,x:300}];
-
- last=0;
- paused=false;
- running=true;
-
- document.getElementById("status").textContent="";
- updateInventoryUI();
-
- drawRoad();
- drawCrowd();
- drawPlayer();
- requestAnimationFrame(loop);
+/* تحديث الصفحة الرئيسية */
+function updateHome(){
+ document.getElementById("homeCoins").textContent=wallet;
+ document.getElementById("homeCharacter").textContent=getCharacter().name;
 }
 
+/* شراء الشخصيات واختيارها */
+function buyCharacter(id){
+ const c=characters.find(x=>x.id===id);
+ if(!c)return;
+
+ if(unlocked.includes(id)){
+  selectCharacter(id);
+  return;
+ }
+
+ if(wallet<c.price){
+  alert("عملاتك غير كافية! اجمع المزيد من العملات.");
+  return;
+ }
+
+ wallet-=c.price;
+ unlocked.push(id);
+ selectedCharacter=id;
+ save();
+ renderShop();
+ updateHome();
+}
+
+function selectCharacter(id){
+ if(!unlocked.includes(id))return;
+
+ selectedCharacter=id;
+ save();
+ renderShop();
+ updateHome();
+}
+
+/* عرض الشخصيات */
+function renderCharacters(){
+ const box=document.getElementById("characterItems");
+
+ box.innerHTML=characters.map(c=>{
+  const owned=unlocked.includes(c.id);
+  const selected=selectedCharacter===c.id;
+
+  let action=owned
+   ?selected?"✓ مختارة": "اختيار"
+   :"شراء 🪙 "+c.price;
+
+  return `
+  <div class="characterItem">
+   <div class="characterIcon">${c.icon}</div>
+   <div class="characterInfo">
+    <b>${c.name}</b>
+    <p>${owned?"مملوكة":"شخصية مقفلة"}</p>
+   </div>
+   <button onclick="${owned
+    ?`selectCharacter('${c.id}')`
+    :`buyCharacter('${c.id}')`}">
+    ${action}
+   </button>
+  </div>`;
+ }).join("");
+}
+
+/* الطريق */
 function drawRoad(){
  ctx.fillStyle="#687c50";
  ctx.fillRect(0,0,W,H);
@@ -264,6 +323,7 @@ function drawSmallFlag(x,y){
  ctx.fillStyle="#111";
  ctx.fillRect(x,y+16,25,8);
  ctx.fillStyle="#d22";
+
  for(let i=0;i<3;i++){
   ctx.beginPath();
   ctx.arc(x+6+i*7,y+12,2,0,Math.PI*2);
@@ -274,8 +334,10 @@ function drawSmallFlag(x,y){
 function drawCrowd(){
  for(let i=0;i<12;i++){
   let y=(i*85+roadMove*.7)%900;
+
   for(let side of [0,1]){
    let x=side===0?35:565;
+
    ctx.fillStyle="#222";
    ctx.beginPath();
    ctx.arc(x,y,13,0,Math.PI*2);
@@ -294,11 +356,10 @@ function drawCrowd(){
 }
 
 function drawChaser(){
- const x=chaserX;
+ const x=player.x;
  const y=835;
 
  ctx.globalAlpha=.7;
-
  ctx.fillStyle="#0007";
  ctx.beginPath();
  ctx.ellipse(x,y+25,34,10,0,0,Math.PI*2);
@@ -319,70 +380,54 @@ function drawChaser(){
  ctx.fillRect(x-18,y-5,36,6);
 
  ctx.globalAlpha=1;
-
- /* اسم المطارد */
- ctx.font="bold 19px Arial";
- ctx.textAlign="center";
- ctx.fillStyle="#fff";
- ctx.strokeStyle="#000";
- ctx.lineWidth=4;
- ctx.strokeText("بشار الأسد",x,y-58);
- ctx.fillText("بشار الأسد",x,y-58);
 }
 
-/* تحديث موقع المطارد حسب موقع اللاعب قبل 0.3 ثانية */
-function updateChaser(t){
- playerHistory.push({time:t,x:player.x});
-
- const targetTime=t-chaserDelay;
-
- while(
-  playerHistory.length>2 &&
-  playerHistory[1].time<targetTime
- ){
-  playerHistory.shift();
- }
-
- if(playerHistory.length>=2){
-  const a=playerHistory[0];
-  const b=playerHistory[1];
-  const span=b.time-a.time;
-  const ratio=span>0?(targetTime-a.time)/span:0;
-
-  chaserX=a.x+(b.x-a.x)*Math.max(0,Math.min(1,ratio));
- }else if(playerHistory.length){
-  chaserX=playerHistory[0].x;
- }
-}
-
+/* رسم الشخصية حسب الاختيار */
 function drawPlayer(){
+ const c=getCharacter();
+
  ctx.fillStyle="#0006";
  ctx.beginPath();
  ctx.ellipse(player.x,770,38,12,0,0,Math.PI*2);
  ctx.fill();
 
- ctx.fillStyle="#111";
+ /* الأرجل */
+ ctx.fillStyle=c.pants;
  ctx.fillRect(player.x-20,750,16,43);
  ctx.fillRect(player.x+5,750,16,43);
 
- ctx.fillStyle="#fff";
+ /* الجسم */
+ ctx.fillStyle=c.shirt;
  ctx.fillRect(player.x-25,690,50,70);
 
- ctx.fillStyle="#16803a";
- ctx.fillRect(player.x-25,690,50,48);
+ /* تفاصيل الملابس */
+ ctx.fillStyle="#fff";
+ ctx.fillRect(player.x-4,698,8,35);
 
  if(flagImg.complete&&flagImg.naturalWidth){
   ctx.drawImage(flagImg,player.x-19,704,38,23);
+ }else{
+  drawSmallFlag(player.x-12,710);
  }
 
- ctx.fillStyle="#d9a078";
+ /* الرأس */
+ ctx.fillStyle=c.skin;
  ctx.beginPath();
  ctx.arc(player.x,668,24,0,Math.PI*2);
  ctx.fill();
 
- ctx.fillStyle="#111";
+ /* القبعة */
+ ctx.fillStyle=c.hat;
  ctx.fillRect(player.x-22,648,44,10);
 
+ /* العينان */
+ ctx.fillStyle="#111";
+ ctx.beginPath();
+ ctx.arc(player.x-8,668,2,0,Math.PI*2);
+ ctx.arc(player.x+8,668,2,0,Math.PI*2);
+ ctx.fill();
+
+ /* الدرع */
  if(shield>0||electricTime>0||goldShield>0){
   ctx.strokeStyle=goldShield>0?"#ffd43b":"#36cfff";
   ctx.lineWidth=7;
@@ -401,6 +446,7 @@ function drawPlayer(){
 function drawObstacles(){
  obstacles.forEach(o=>{
   let x=laneX(o.lane);
+
   if(o.type===0){
    ctx.fillStyle="#ff8c00";
    ctx.fillRect(x-48,o.y,96,90);
@@ -429,6 +475,7 @@ function drawObstacles(){
 function drawMoney(){
  money.forEach(m=>{
   let x=laneX(m.lane);
+
   if(coinImg.complete&&coinImg.naturalWidth){
    ctx.drawImage(coinImg,x-22,m.y-22,44,44);
   }else{
@@ -453,6 +500,7 @@ function updateInventoryUI(){
 
 function activate(type){
  if(!running)return;
+
  if(!inventory[type]){
   document.getElementById("status").textContent="لا تملك هذه القوة! اشترها من المتجر.";
   return;
@@ -498,12 +546,57 @@ function buy(type,cost){
 
 function renderShop(){
  document.getElementById("shopCoins").textContent=wallet;
+
  document.getElementById("shopItems").innerHTML=shopData.map(item=>`
  <div class="shopItem">
  <button onclick="buy('${item[0]}',${item[2]})">${item[1]} - ${item[2]} 🪙</button>
  <p>${item[3]}</p>
  </div>
  `).join("");
+
+ renderCharacters();
+}
+
+function startGame(){
+ playerName=document.getElementById("playerName").value.trim()||"لاعب";
+
+ music.pause();
+ freedom.pause();
+ freedom.currentTime=0;
+ music.currentTime=0;
+ music.play().catch(()=>{});
+
+ show(null);
+
+ ["hud","flag","helpBtn","powerButton"].forEach(id=>{
+  document.getElementById(id).classList.remove("hidden");
+ });
+
+ document.getElementById("powerControls").classList.add("hidden");
+ document.getElementById("powerButton").textContent="⚡ القوى ▼";
+
+ obstacles=[];
+ money=[];
+ score=runCoins=seconds=frame=roadMove=0;
+
+ magnet=shield=goldShield=speedBoost=doubleCoins=freezeTime=0;
+ ghostTime=magnetPlusTime=jumpTime=electricTime=0;
+
+ player.lane=1;
+ player.x=300;
+ last=0;
+ paused=false;
+ running=true;
+
+ document.getElementById("status").textContent="";
+ updateInventoryUI();
+
+ drawRoad();
+ drawCrowd();
+ drawChaser();
+ drawPlayer();
+
+ requestAnimationFrame(loop);
 }
 
 function loop(t){
@@ -581,6 +674,7 @@ function loop(t){
 
  for(let i=money.length-1;i>=0;i--){
   let m=money[i];
+
   if(m.lane===player.lane&&m.y>675&&m.y<785){
    let earned=doubleCoins>0?2:1;
    runCoins+=earned;
@@ -594,9 +688,6 @@ function loop(t){
  money=money.filter(m=>m.y<H+60);
 
  player.x+=(laneX(player.lane)-player.x)*Math.min(1,.28*dt);
-
- /* المطارد يتحرك بعد حركة اللاعب بتأخير 0.3 ثانية */
- updateChaser(t);
 
  score+=dt;
 
@@ -625,6 +716,7 @@ function loop(t){
  if(inventory.life>0)a.push("حياة إضافية "+inventory.life);
 
  document.getElementById("status").textContent=a.join(" | ");
+
  requestAnimationFrame(loop);
 }
 
@@ -644,8 +736,10 @@ canvas.addEventListener("touchstart",e=>{
 
 canvas.addEventListener("touchend",e=>{
  if(!running||paused)return;
+
  let dx=e.changedTouches[0].clientX-sx;
  let dy=e.changedTouches[0].clientY-sy;
+
  if(Math.abs(dx)>25&&Math.abs(dx)>Math.abs(dy)){
   move(dx<0?-1:1);
  }
@@ -666,6 +760,7 @@ function endGame(){
  ["hud","flag","helpBtn","powerButton"].forEach(id=>{
   document.getElementById(id).classList.add("hidden");
  });
+
  document.getElementById("powerControls").classList.add("hidden");
 
  document.getElementById("finalScore").textContent=Math.floor(score);
@@ -694,13 +789,16 @@ function safeText(s){
 
 function showRanking(){
  let r=readJSON("syriaRecords",[]);
+
  document.getElementById("rankList").innerHTML=
  r.length?r.map((x,i)=>`<p>${i+1}. ${safeText(x.name)} - ${x.score}</p>`).join(""):"لا توجد نتائج بعد";
+
  show("ranking");
 }
 
 function showHelp(){
  if(!running)return;
+
  paused=true;
  music.pause();
  document.getElementById("powerControls").classList.add("hidden");
@@ -711,6 +809,7 @@ function backGame(){
  show(null);
  paused=false;
  last=0;
+
  if(running){
   music.play().catch(()=>{});
   requestAnimationFrame(loop);
@@ -727,8 +826,10 @@ function backHome(){
  ["hud","flag","helpBtn","powerButton"].forEach(id=>{
   document.getElementById(id).classList.add("hidden");
  });
+
  document.getElementById("powerControls").classList.add("hidden");
  show("start");
+ updateHome();
 }
 
 document.addEventListener("visibilitychange",()=>{
@@ -740,8 +841,8 @@ document.addEventListener("visibilitychange",()=>{
 });
 
 renderShop();
+updateHome();
 drawRoad();
 </script>
 </body>
 </html>
-
